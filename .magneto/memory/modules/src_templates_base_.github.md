@@ -1,12 +1,12 @@
 # Module: src/templates/base/.github
 
 - **Files:** 1
-- **Total lines:** 28
-- **Total size:** 930 B
+- **Total lines:** 29
+- **Total size:** 1.1 KB
 
 ## Files
 
 ### `copilot-instructions.md`
 
 - **Path:** `src/templates/base/.github/copilot-instructions.md`
-- **Lines:** 28 | **Size:** 930 B
+- **Lines:** 29 | **Size:** 1.1 KB

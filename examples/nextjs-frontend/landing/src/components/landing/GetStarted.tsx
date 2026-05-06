@@ -59,7 +59,7 @@ function CopyButton({ text }: { text: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       }}
-      className="absolute top-2.5 right-2.5 p-1.5 rounded-md hover:bg-white/10 transition-colors text-[#484f58] hover:text-[#8b949e]"
+      className="absolute top-2.5 right-2.5 p-1.5 rounded-md hover:bg-white/10 transition-colors text-gray-500 dark:text-gray-400 hover:text-gray-200 dark:hover:text-gray-100"
       aria-label="Copy to clipboard"
     >
       {copied ? <Check className="w-3.5 h-3.5 text-[#3fb950]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -88,12 +88,12 @@ export default function GetStarted() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-10"
+          className="text-center mb-10 rounded-3xl bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md shadow-lg shadow-black/5 dark:shadow-black/30 border border-gray-200/70 dark:border-gray-800/70 px-6 py-10"
         >
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
             Get Started in 60 Seconds
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-xl mx-auto">
+          <p className="text-gray-800 dark:text-gray-200 text-lg max-w-xl mx-auto">
             Four commands. That&apos;s it. You&apos;re shipping with AI agents.
           </p>
         </motion.div>
@@ -105,15 +105,15 @@ export default function GetStarted() {
           transition={{ delay: 0.2, duration: 0.5 }}
           className="flex flex-wrap gap-2 justify-center mb-8"
         >
-          <span className="text-xs text-[#484f58] font-mono self-center mr-1">your stack:</span>
+          <span className="text-xs text-gray-600 dark:text-gray-400 font-mono self-center mr-1">your stack:</span>
           {STACKS.map((s, i) => (
             <button
               key={s.label}
               onClick={() => setStackIdx(i)}
               className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-all duration-150 ${
                 stackIdx === i
-                  ? "bg-[#d2a8ff] border-[#d2a8ff] text-[#0d1117]"
-                  : "bg-[#161b22] border-[#30363d] text-[#8b949e] hover:border-[#d2a8ff]/50 hover:text-white"
+                  ? "bg-[#8250df] border-[#a855f7] text-white shadow-lg shadow-[#a855f7]/25"
+                  : "bg-[#0d1117]/95 border-[#30363d] text-gray-100 hover:border-[#d2a8ff]/60 hover:text-white"
               }`}
             >
               {s.label}
@@ -163,13 +163,13 @@ export default function GetStarted() {
                       >
                         {step.label}
                       </span>
-                      <span className="text-xs text-[#484f58]">{step.description}</span>
+                      <span className="text-xs text-gray-500 dark:text-gray-400">{step.description}</span>
                     </div>
 
                     {/* Command */}
                     <div className="relative px-4 py-3 border-b border-[#21262d]">
                       <span className="font-mono text-xs md:text-sm">
-                        <span className="text-[#484f58]">$ </span>
+                        <span className="text-gray-500 dark:text-gray-400">$ </span>
                         <span style={{ color: STEP_COLORS[i] }}>{step.code}</span>
                       </span>
                       <CopyButton text={step.code} />
@@ -204,12 +204,12 @@ export default function GetStarted() {
               >
                 {stat.value}
               </div>
-              <div className="text-xs text-[#484f58] mt-1 font-mono">{stat.label}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400 mt-1 font-mono">{stat.label}</div>
             </div>
           ))}
         </motion.div>
 
-        <p className="text-center text-xs text-[#484f58] mt-5 font-mono">
+        <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-5 font-mono">
           pick your stack above — step 2 updates automatically
         </p>
       </div>

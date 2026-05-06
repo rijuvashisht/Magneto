@@ -192,6 +192,8 @@ program
   .option('--watch-sub-agents', 'Monitor sub-agent progress', false)
   .option('--track-tokens', 'Track token usage with A/B testing (with/without Magneto)', false)
   .option('--sandbox <profile>', 'Run inside a sandbox: strict | standard | dev | off')
+  .option('--compress [level]', 'Compress file contents in the prompt (off|light|standard|aggressive). Bare flag = standard.')
+  .option('--char-budget <chars>', 'Approximate character budget for embedded file content (~4 chars/token).')
   .addHelpText('after', `
 Runners:
   openai          Use OpenAI API (requires OPENAI_API_KEY)
@@ -249,11 +251,15 @@ program
   .description('Generate a scoped, role-focused prompt from a task file. Paste into Windsurf or Copilot Chat for faster, cheaper AI-assisted development.')
   .option('--output <file>', 'Save prompt to a file instead of printing to console')
   .option('--role <role>', 'Generate prompt for a specific role (orchestrator, backend, tester, requirements)', 'all')
+  .option('--compress [level]', 'Compress file contents before injection (off|light|standard|aggressive). Default when flag is bare: standard.')
+  .option('--char-budget <chars>', 'Approximate character budget for file contents after ranking (~4 chars/token).')
   .addHelpText('after', `
 Examples:
   $ magneto generate tasks/implement-auth-flow.md
   $ magneto generate tasks/bug-fix.md --role backend
   $ magneto generate tasks/security-audit.md --output prompt.md
+  $ magneto generate tasks/refactor.md --compress --char-budget 60000
+  $ magneto generate tasks/refactor.md --compress aggressive
 `)
   .action(async (taskFile, options) => {
     await generateCommand(taskFile, options);
@@ -267,6 +273,9 @@ program
   .option('--exclude <dirs...>', 'Exclude additional directories')
   .option('--deep', 'Shell to graphify for multimodal extraction (PDFs, images, video). Requires: pip install graphifyy')
   .option('--no-viz', 'Skip interactive HTML visualization')
+  .option('--community-algo <algo>', 'Community detection algorithm (louvain, leiden)', 'louvain')
+  .option('--hyperedges', 'Detect hyperedges (n-ary relationships)')
+  .option('--community-resolution <n>', 'Resolution parameter for Leiden algorithm (higher = more communities)', '1.0')
   .addHelpText('after', `
 Examples:
   $ magneto analyze
@@ -275,6 +284,7 @@ Examples:
   $ magneto analyze --exclude tests fixtures
   $ magneto analyze --deep             # multimodal via graphify
   $ magneto analyze --no-viz           # skip HTML, just JSON + report
+  $ magneto analyze --community-algo leiden --hyperedges  # advanced graph analysis
 
 Outputs:
   .magneto/memory/root-summary.md       Project overview + token savings
@@ -682,6 +692,7 @@ import {
   graphStatsCommand,
   graphCommunitiesCommand,
   graphGodNodesCommand,
+  graphHyperedgesCommand,
   graphExportCommand,
   graphViewCommand,
 } from './commands/graph';
@@ -741,8 +752,9 @@ graph
 graph
   .command('communities')
   .description('Show detected communities')
-  .action(async () => {
-    await graphCommunitiesCommand();
+  .option('--hierarchical', 'Show hierarchical community structure (requires Leiden algorithm)')
+  .action(async (options) => {
+    await graphCommunitiesCommand(options);
   });
 
 graph
@@ -750,6 +762,14 @@ graph
   .description('Show highly connected nodes')
   .action(async () => {
     await graphGodNodesCommand();
+  });
+
+graph
+  .command('hyperedges')
+  .description('Show detected hyperedges (n-ary relationships)')
+  .option('--type <type>', 'Filter by hyperedge type: import-clique, co-location, export-family, module-cluster')
+  .action(async (options) => {
+    await graphHyperedgesCommand(options);
   });
 
 graph
@@ -964,5 +984,118 @@ Example:
 Exit code is 1 when drift is detected — wire this into CI.
 `)
   .action(async (options) => { await sddSyncCommand(options); });
+
+// Team commands (Multi-agent orchestration)
+import {
+  teamInitCommand,
+  teamSpawnCommand,
+  teamStatusCommand,
+  teamCostReportCommand,
+  teamListCommand,
+  teamSkillListCommand,
+  teamMessagesCommand,
+  teamPauseCommand,
+  teamResumeCommand,
+  teamTemplatesCommand,
+} from './commands/team';
+import { AgentType } from './core/agent-types';
+
+const team = program
+  .command('team')
+  .description('Multi-agent orchestration commands for parallel/sequential AI agent teams');
+
+team
+  .command('init <task>')
+  .description('Initialize a new agent team for a task')
+  .option('--workflow <mode>', 'Workflow mode: parallel, sync, or hybrid', 'hybrid')
+  .option('--preset <preset>', 'Cost/quality preset: cost-optimized, quality-optimized, balanced')
+  .option('--budget <usd>', 'Budget limit in USD')
+  .option('--warn-at <ratio>', 'Warn when budget reaches this ratio (0.0-1.0)', '0.8')
+  .addHelpText('after', `
+Examples:
+  $ magneto team init "Implement OAuth flow"
+  $ magneto team init "Refactor auth module" --workflow parallel --budget 10.00
+  $ magneto team init "Security audit" --preset cost-optimized
+
+Workflow Modes:
+  parallel  - All agents work simultaneously (fastest, research/review tasks)
+  sync      - Agents work sequentially (planning, architecture decisions)
+  hybrid    - Parallel research → Sync planning → Parallel review (default)
+`)
+  .action(async (task, options) => { await teamInitCommand(task, options); });
+
+team
+  .command('spawn')
+  .description('Spawn a new agent in a team')
+  .requiredOption('--team <id>', 'Team ID')
+  .option('--type <type>', 'Agent type: research, planner, architect, implementer, reviewer, verifier')
+  .option('--skill <name>', 'Use a built-in skill (security-audit, performance-analysis, etc.)')
+  .option('--template <id>', 'Use a predefined agent template')
+  .option('--name <name>', 'Agent name')
+  .option('--model <model>', 'LLM model override')
+  .option('--cost-tier <tier>', 'Cost tier: low, medium, high')
+  .option('--mode <mode>', 'Execution mode: parallel or sync')
+  .option('--parent <id>', 'Parent agent ID (for hierarchical teams)')
+  .option('--target <path>', 'Target file or directory to analyze')
+  .option('--parallel', 'Run in parallel mode')
+  .option('--background', 'Run in background')
+  .addHelpText('after', `
+Examples:
+  $ magneto team spawn --team team-abc123 --type research --name "auth-research"
+  $ magneto team spawn --team team-abc123 --skill security-audit --target "src/auth/"
+  $ magneto team spawn --team team-abc123 --template research --name "my-research"
+  $ magneto team spawn --team team-abc123 --type planner --parent agent-xyz789
+  $ magneto team spawn --team team-abc123 --skill performance-analysis --parallel
+
+Smart Model Selection (automatic):
+  research   → claude-haiku (cheap) + parallel
+  planner    → claude-sonnet (medium) + sync
+  architect  → claude-opus (expensive) + sync
+  reviewer   → claude-haiku (cheap) + parallel
+`)
+  .action(async (options) => { await teamSpawnCommand(options.team, options); });
+
+team
+  .command('status [team-id]')
+  .description('Show team status (or list all teams if no ID provided)')
+  .action(async (teamId) => { await teamStatusCommand(teamId); });
+
+team
+  .command('list')
+  .description('List all teams')
+  .action(async () => { await teamListCommand(); });
+
+team
+  .command('cost-report <team-id>')
+  .description('Show detailed cost report for a team')
+  .action(async (teamId) => { await teamCostReportCommand(teamId); });
+
+team
+  .command('skill list')
+  .description('List available agent skills')
+  .action(async () => { await teamSkillListCommand(); });
+
+team
+  .command('templates')
+  .description('List available agent templates')
+  .action(async () => { await teamTemplatesCommand(); });
+
+team
+  .command('messages <team-id>')
+  .description('Show inter-agent messages for a team')
+  .option('--agent <id>', 'Filter by agent ID')
+  .action(async (teamId, options) => { await teamMessagesCommand(teamId, options); });
+
+team
+  .command('pause <team-id>')
+  .description('Pause a team or specific agent')
+  .option('--agent <id>', 'Specific agent to pause')
+  .action(async (teamId, options) => { await teamPauseCommand(teamId, options); });
+
+team
+  .command('resume <team-id>')
+  .description('Resume a paused team or agent')
+  .option('--agent <id>', 'Specific agent to resume')
+  .action(async (teamId, options) => { await teamResumeCommand(teamId, options); });
 
 program.parse(process.argv);

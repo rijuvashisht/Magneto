@@ -1,8 +1,8 @@
 # Module: examples
 
 - **Files:** 2
-- **Total lines:** 489
-- **Total size:** 17.2 KB
+- **Total lines:** 515
+- **Total size:** 18.4 KB
 
 ## Files
 
@@ -14,4 +14,4 @@
 ### `README.md`
 
 - **Path:** `examples/README.md`
-- **Lines:** 147 | **Size:** 5.0 KB
+- **Lines:** 173 | **Size:** 6.2 KB

@@ -2,6 +2,7 @@ import OpenAI from 'openai';
 import { Runner, RunnerInput, RunnerOutput } from './types';
 import { logger } from '../utils/logger';
 import { getGlobalTokenCollector } from '../core/token-tracker';
+import { buildSystemPrompt, buildUserPrompt } from './prompt-builder';
 
 export class OpenAIRunner implements Runner {
   name = 'OpenAI Runner';
@@ -52,8 +53,8 @@ export class OpenAIRunner implements Runner {
 
     logger.info('Executing task via OpenAI Responses API...');
 
-    const systemPrompt = this.buildSystemPrompt(input);
-    const userPrompt = this.buildUserPrompt(input);
+    const systemPrompt = buildSystemPrompt(input);
+    const userPrompt = buildUserPrompt(input);
 
     try {
       const response = await this.client.chat.completions.create({
@@ -118,49 +119,6 @@ export class OpenAIRunner implements Runner {
     }
   }
 
-  private buildSystemPrompt(input: RunnerInput): string {
-    const roles = input.context.roles.join(', ');
-    const mode = input.mode;
-
-    return `You are a Magneto AI reasoning agent operating in "${mode}" mode.
-Your assigned roles: ${roles}
-Task classification: ${input.context.classification}
-
-Security constraints:
-- Security risk level: ${input.security.securityRisk}
-- Approval required: ${input.security.approvalRequired}
-- Blocked actions: ${input.security.blockedActions.join(', ') || 'none'}
-- Protected paths: ${input.security.protectedPathsAccessed.join(', ') || 'none'}
-
-You MUST respond with valid JSON containing:
-{
-  "findings": [{"source": "agent-role", "content": "finding description", "confidence": 0.0-1.0}],
-  "risks": [{"severity": "low|medium|high|critical", "description": "risk description", "source": "agent-role"}],
-  "summary": "brief summary"
-}
-
-Never suggest actions that violate security constraints.
-Never access protected paths.
-Always report confidence levels.`;
-  }
-
-  private buildUserPrompt(input: RunnerInput): string {
-    const task = input.task;
-    const files = input.context.relevantFiles.slice(0, 20).join('\n- ');
-
-    return `Analyze the following task:
-
-Title: ${task.title || 'Untitled'}
-Description: ${task.description || 'No description'}
-Type: ${task.type || 'general'}
-Tags: ${(task.tags as string[] || []).join(', ')}
-
-Relevant files:
-- ${files || 'No files specified'}
-
-Provide your analysis as the structured JSON response.`;
-  }
-
   async executeStreaming(
     input: RunnerInput,
     onChunk: (chunk: string) => void
@@ -182,8 +140,8 @@ Provide your analysis as the structured JSON response.`;
 
     logger.info('Executing task via OpenAI (streaming)...');
 
-    const systemPrompt = this.buildSystemPrompt(input);
-    const userPrompt = this.buildUserPrompt(input);
+    const systemPrompt = buildSystemPrompt(input);
+    const userPrompt = buildUserPrompt(input);
 
     try {
       const stream = await this.client.chat.completions.create({

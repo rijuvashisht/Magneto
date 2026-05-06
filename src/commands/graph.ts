@@ -1,7 +1,7 @@
 import * as path from 'path';
 import * as fs from 'fs';
 import { logger } from '../utils/logger';
-import { resolveProjectRoot, isMagnetoProject } from '../utils/paths';
+import { resolveProjectRoot, isMagnetoProject, getTemplatesDir } from '../utils/paths';
 import { writeJson, ensureDir } from '../utils/fs';
 import { 
   GraphBuilder, 
@@ -301,29 +301,58 @@ export async function graphStatsCommand(): Promise<void> {
   printStats(stats);
 }
 
-export async function graphCommunitiesCommand(): Promise<void> {
+export async function graphCommunitiesCommand(options?: { hierarchical?: boolean }): Promise<void> {
   const projectRoot = resolveProjectRoot();
   const storage = new JsonFileStorage(path.join(projectRoot, '.magneto', 'graph.json'));
   
-  const graph = await storage.load();
+  const graph = await storage.load() as KnowledgeGraph & { communityHierarchy?: import('../core/graph-engine').CommunityHierarchy };
   if (!graph) {
     logger.error('No graph found. Run "magneto graph build" first.');
     process.exit(1);
   }
 
-  logger.info('Communities detected in the graph:\n');
+  // Show hierarchical communities if available and requested
+  if (options?.hierarchical && graph.communityHierarchy) {
+    logger.info('Hierarchical Community Structure:\n');
+    const levels = graph.communityHierarchy.levels;
+    const communities = graph.communityHierarchy.communities;
+    
+    for (let level = 0; level < levels; level++) {
+      const levelComms = communities.filter(c => c.level === level);
+      console.log(`Level ${level} (${levelComms.length} communities):`);
+      
+      for (const comm of levelComms.slice(0, 5)) {
+        console.log(`  ${comm.id}: ${comm.size} nodes, type: ${comm.dominantType}`);
+        if (comm.godNode) {
+          console.log(`    God node: ${comm.godNode}`);
+        }
+      }
+      console.log();
+    }
+    
+    if (graph.communityHierarchy.modularity) {
+      console.log(`Modularity: ${graph.communityHierarchy.modularity.toFixed(3)}`);
+    }
+    return;
+  }
 
+  // Standard community listing
+  logger.info('Communities detected in the graph:\n');
+  
   for (const community of graph.communities.slice(0, 10)) {
     console.log(`Community ${community.id}:`);
-    console.log(`  Size: ${community.nodes.length} nodes`);
-    console.log(`  Dominant type: ${community.dominantType}`);
-    if (community.godNode) {
-      const god = graph.nodes.find(n => n.id === community.godNode);
-      if (god) {
-        console.log(`  God node: ${god.label}`);
-      }
+    console.log(`  Size: ${(community as { nodeCount?: number }).nodeCount || '?'} nodes`);
+    console.log(`  Dominant type: ${(community as { dominantType?: string }).dominantType || 'unknown'}`);
+    
+    const godNodes = (community as { godNodes?: string[] }).godNodes;
+    if (godNodes && godNodes.length > 0) {
+      console.log(`  God nodes: ${godNodes.join(', ')}`);
     }
     console.log();
+  }
+  
+  if (graph.communities.length > 10) {
+    console.log(`... and ${graph.communities.length - 10} more communities`);
   }
 }
 
@@ -337,7 +366,10 @@ export async function graphGodNodesCommand(): Promise<void> {
     process.exit(1);
   }
 
-  const godNodes = graph.nodes.filter(n => n.metrics.isGodNode);
+  // Support both knowledge-graph.ts and graph-engine.ts node structures
+  const godNodes = graph.nodes.filter((n: import('../core/knowledge-graph').GraphNode & { isGodNode?: boolean; degree?: number }) => 
+    (n.metrics?.isGodNode) || (n as { isGodNode?: boolean }).isGodNode
+  );
 
   if (godNodes.length === 0) {
     logger.info('No god nodes found (highly connected nodes)');
@@ -346,16 +378,84 @@ export async function graphGodNodesCommand(): Promise<void> {
 
   logger.info(`Found ${godNodes.length} god nodes:\n`);
 
-  // Sort by degree
-  const sorted = godNodes.sort((a, b) => b.metrics.degree - a.metrics.degree);
+  // Sort by degree (supporting both type structures)
+  const sorted = godNodes.sort((a, b) => {
+    const degreeA = (b as { degree?: number }).degree || (a.metrics?.degree) || 0;
+    const degreeB = (b as { degree?: number }).degree || (b.metrics?.degree) || 0;
+    return degreeB - degreeA;
+  });
 
   for (const node of sorted.slice(0, 20)) {
-    console.log(`${node.label} (${node.type})`);
-    console.log(`  Connections: ${node.metrics.degree}`);
-    if (node.file) console.log(`  File: ${node.file}`);
-    if (node.module) console.log(`  Module: ${node.module}`);
+    const n = node as import('../core/knowledge-graph').GraphNode & { isGodNode?: boolean; degree?: number; file?: string; module?: string };
+    console.log(`${n.label} (${n.type})`);
+    const degree = n.degree || n.metrics?.degree || 0;
+    console.log(`  Connections: ${degree}`);
+    if (n.file) console.log(`  File: ${n.file}`);
+    if (n.module) console.log(`  Module: ${n.module}`);
     console.log();
   }
+}
+
+export async function graphHyperedgesCommand(options?: { type?: string }): Promise<void> {
+  const projectRoot = resolveProjectRoot();
+  const storage = new JsonFileStorage(path.join(projectRoot, '.magneto', 'graph.json'));
+  
+  const graph = await storage.load() as KnowledgeGraph & { hyperedges?: import('../core/graph-engine').Hyperedge[] };
+  if (!graph) {
+    logger.error('No graph found. Run "magneto graph build" first.');
+    process.exit(1);
+  }
+
+  if (!graph.hyperedges || graph.hyperedges.length === 0) {
+    logger.info('No hyperedges found. Run analysis with --hyperedges flag to detect them.');
+    logger.info('Example: magneto analyze --hyperedges');
+    return;
+  }
+
+  // Filter by type if requested
+  let hyperedges = graph.hyperedges;
+  if (options?.type) {
+    hyperedges = hyperedges.filter(h => h.type === options.type);
+  }
+
+  if (hyperedges.length === 0) {
+    logger.info(`No hyperedges of type "${options?.type}" found.`);
+    return;
+  }
+
+  logger.info(`Found ${hyperedges.length} hyperedges${options?.type ? ` of type "${options.type}"` : ''}:\n`);
+
+  // Group by type for display
+  const byType = new Map<string, typeof hyperedges>();
+  for (const h of hyperedges) {
+    const list = byType.get(h.type) || [];
+    list.push(h);
+    byType.set(h.type, list);
+  }
+
+  for (const [type, list] of byType) {
+    console.log(`${type} (${list.length}):`);
+    for (const h of list.slice(0, 5)) {
+      console.log(`  ${h.id}: ${h.nodes.length} nodes, weight: ${h.weight.toFixed(2)}`);
+      if (h.metadata?.commonImport) {
+        console.log(`    Common import: ${h.metadata.importLabel || h.metadata.commonImport}`);
+      }
+      if (h.metadata?.directory) {
+        console.log(`    Directory: ${h.metadata.directory}`);
+      }
+      if (h.metadata?.module) {
+        console.log(`    Module: ${h.metadata.module}`);
+      }
+    }
+    if (list.length > 5) {
+      console.log(`    ... and ${list.length - 5} more`);
+    }
+    console.log();
+  }
+
+  // Summary stats
+  const totalNodesCovered = new Set(hyperedges.flatMap(h => h.nodes)).size;
+  console.log(`Coverage: ${totalNodesCovered} nodes (${((totalNodesCovered / graph.nodes.length) * 100).toFixed(1)}%)`);
 }
 
 export async function graphExportCommand(options: {
@@ -402,7 +502,7 @@ export async function graphViewCommand(): Promise<void> {
   }
 
   // Copy viewer template to .magneto
-  const templatePath = path.join(__dirname, '..', 'templates', 'graph-viewer.html');
+  const templatePath = path.join(getTemplatesDir(), 'graph-viewer.html');
   const viewerPath = path.join(projectRoot, '.magneto', 'graph-viewer.html');
   
   if (fs.existsSync(templatePath)) {
@@ -410,7 +510,7 @@ export async function graphViewCommand(): Promise<void> {
     
     // Inject the graph data
     const graphData = fs.readFileSync(storagePath, 'utf-8');
-    template = template.replace('__GRAPH_JSON__', graphData);
+    template = template.replace('__GRAPH_JSON__', () => graphData);
     
     fs.writeFileSync(viewerPath, template);
     

@@ -1,17 +1,17 @@
 # Module: examples/tasks
 
 - **Files:** 2
-- **Total lines:** 44
-- **Total size:** 1.8 KB
+- **Total lines:** 89
+- **Total size:** 2.4 KB
 
 ## Files
 
-### `ai-rag-audit.json`
+### `ai-rag-audit.md`
 
-- **Path:** `examples/tasks/ai-rag-audit.json`
-- **Lines:** 22 | **Size:** 970 B
+- **Path:** `examples/tasks/ai-rag-audit.md`
+- **Lines:** 47 | **Size:** 1.3 KB
 
-### `checkout-mismatch.json`
+### `checkout-mismatch.md`
 
-- **Path:** `examples/tasks/checkout-mismatch.json`
-- **Lines:** 22 | **Size:** 889 B
+- **Path:** `examples/tasks/checkout-mismatch.md`
+- **Lines:** 42 | **Size:** 1.1 KB

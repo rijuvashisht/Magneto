@@ -1,8 +1,8 @@
 # Module: src/utils
 
-- **Files:** 4
-- **Total lines:** 386
-- **Total size:** 10.5 KB
+- **Files:** 5
+- **Total lines:** 690
+- **Total size:** 18.6 KB
 
 ## Exports
 
@@ -14,6 +14,9 @@
 - `fileExists`
 - `copyDir`
 - `listFiles`
+- `deleteDir`
+- `writeFile`
+- `readStdin`
 - `LogLevel`
 - `setLogLevel`
 - `getLogLevel`
@@ -33,6 +36,9 @@
 - `vscodePath`
 - `getTemplatesDir`
 - `isMagnetoProject`
+- `ProgressRenderOptions`
+- `ProgressRenderer`
+- `createProgressRenderer`
 - `parseTaskFile`
 
 ## Dependencies
@@ -43,6 +49,7 @@
 - `chalk`
 
 ### Internal
+- `../core/streaming-runner`
 - `../core/context`
 - `./logger`
 
@@ -51,9 +58,9 @@
 ### `fs.ts`
 
 - **Path:** `src/utils/fs.ts`
-- **Lines:** 67 | **Size:** 1.8 KB
-- **Functions:** `ensureDir`, `writeJson`, `readJson`, `writeText`, `readText`, `fileExists`, `copyDir`, `listFiles`, `walk`
-- **Exports:** `ensureDir`, `writeJson`, `readJson`, `writeText`, `readText`, `fileExists`, `copyDir`, `listFiles`
+- **Lines:** 103 | **Size:** 2.6 KB
+- **Functions:** `ensureDir`, `writeJson`, `readJson`, `writeText`, `readText`, `fileExists`, `copyDir`, `listFiles`, `walk`, `deleteDir`, `writeFile`, `readStdin`
+- **Exports:** `ensureDir`, `writeJson`, `readJson`, `writeText`, `readText`, `fileExists`, `copyDir`, `listFiles`, `deleteDir`, `writeFile`, `readStdin`
 
 ### `logger.ts`
 
@@ -68,6 +75,15 @@
 - **Lines:** 58 | **Size:** 1.8 KB
 - **Functions:** `resolveProjectRoot`, `magnetoPath`, `githubPath`, `vscodePath`, `getTemplatesDir`, `isMagnetoProject`
 - **Exports:** `MAGNETO_DIR`, `GITHUB_DIR`, `VSCODE_DIR`, `AGENTS_DIR`, `COPILOT_INSTRUCTIONS`, `MAGNETO_CONFIG`, `MAGNETO_MIN_CONFIG`, `MAGNETO_START`, `MAGNETO_SUBDIRS`, `resolveProjectRoot`, `magnetoPath`, `githubPath`, `vscodePath`, `getTemplatesDir`, `isMagnetoProject`
+
+### `progress-renderer.ts`
+
+- **Path:** `src/utils/progress-renderer.ts`
+- **Lines:** 268 | **Size:** 7.4 KB
+- **Classes:** `ProgressRenderer`
+- **Interfaces:** `ProgressRenderOptions`
+- **Functions:** `createProgressRenderer`
+- **Exports:** `ProgressRenderOptions`, `ProgressRenderer`, `createProgressRenderer`
 
 ### `task-parser.ts`
 

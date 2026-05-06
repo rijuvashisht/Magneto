@@ -1,6 +1,7 @@
 import { Runner, RunnerInput, RunnerOutput } from './types';
 import { logger } from '../utils/logger';
 import { getGlobalTokenCollector } from '../core/token-tracker';
+import { buildSystemPrompt, buildUserPrompt } from './prompt-builder';
 
 /**
  * Ollama Runner — runs Magneto tasks against a local Ollama server.
@@ -87,8 +88,8 @@ export class OllamaRunner implements Runner {
 
     logger.info(`Executing task via Ollama (model: ${this.model}, host: ${this.host})...`);
 
-    const systemPrompt = this.buildSystemPrompt(input);
-    const userPrompt = this.buildUserPrompt(input);
+    const systemPrompt = buildSystemPrompt(input, 'Ollama');
+    const userPrompt = buildUserPrompt(input);
 
     try {
       const res = await fetchWithTimeout(
@@ -197,8 +198,8 @@ export class OllamaRunner implements Runner {
 
     logger.info(`Streaming task via Ollama (model: ${this.model})...`);
 
-    const systemPrompt = this.buildSystemPrompt(input);
-    const userPrompt = this.buildUserPrompt(input);
+    const systemPrompt = buildSystemPrompt(input, 'Ollama');
+    const userPrompt = buildUserPrompt(input);
 
     try {
       const res = await fetchWithTimeout(
@@ -296,49 +297,6 @@ export class OllamaRunner implements Runner {
     }
   }
 
-  private buildSystemPrompt(input: RunnerInput): string {
-    const roles = input.context.roles.join(', ');
-    const mode = input.mode;
-
-    return `You are a Magneto AI reasoning agent operating in "${mode}" mode, running locally via Ollama.
-Your assigned roles: ${roles}
-Task classification: ${input.context.classification}
-
-Security constraints:
-- Security risk level: ${input.security.securityRisk}
-- Approval required: ${input.security.approvalRequired}
-- Blocked actions: ${input.security.blockedActions.join(', ') || 'none'}
-- Protected paths: ${input.security.protectedPathsAccessed.join(', ') || 'none'}
-
-You MUST respond with a single valid JSON object with this shape:
-{
-  "findings": [{"source": "agent-role", "content": "finding description", "confidence": 0.0}],
-  "risks": [{"severity": "low|medium|high|critical", "description": "risk description", "source": "agent-role"}],
-  "summary": "brief summary"
-}
-
-Never include prose before or after the JSON object.
-Never suggest actions that violate security constraints.
-Never access protected paths.
-Always report a confidence level between 0.0 and 1.0.`;
-  }
-
-  private buildUserPrompt(input: RunnerInput): string {
-    const task = input.task;
-    const files = input.context.relevantFiles.slice(0, 20).join('\n- ');
-
-    return `Analyze the following task:
-
-Title: ${task.title || 'Untitled'}
-Description: ${task.description || 'No description'}
-Type: ${task.type || 'general'}
-Tags: ${((task.tags as string[]) || []).join(', ')}
-
-Relevant files:
-- ${files || 'No files specified'}
-
-Respond with only the structured JSON object.`;
-  }
 }
 
 // ─── Internal helpers ───────────────────────────────────────────────────────

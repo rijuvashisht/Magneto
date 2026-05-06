@@ -51,12 +51,12 @@ export default function HowItWorks() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="relative rounded-3xl bg-white/50 dark:bg-black/30 backdrop-blur-md border border-gray-200/50 dark:border-gray-800/50 px-6 py-10 mb-16 text-center"
+          className="relative rounded-3xl bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md shadow-lg shadow-black/5 dark:shadow-black/30 border border-gray-200/50 dark:border-gray-800/50 px-6 py-10 mb-16 text-center"
         >
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
             How It Works
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-gray-800 dark:text-gray-200 text-lg max-w-2xl mx-auto leading-relaxed">
             From zero to shipped in four steps. Magneto handles the orchestration.
           </p>
         </motion.div>
@@ -76,7 +76,7 @@ export default function HowItWorks() {
                 className="relative"
               >
                 {/* Card */}
-                <div className="bg-white/40 dark:bg-black/30 backdrop-blur-md rounded-2xl p-6 border border-gray-300/50 dark:border-gray-700/50 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-white/60 dark:hover:bg-black/40 transition-all duration-300 h-full">
+                <div className="bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md rounded-2xl p-6 border border-gray-300/70 dark:border-gray-700/70 hover:border-gray-400 dark:hover:border-gray-500 hover:bg-white dark:hover:bg-[#161b22]/95 shadow-md shadow-black/5 dark:shadow-black/40 transition-all duration-300 h-full">
                   {/* Icon with step number */}
                   <div className="flex items-center justify-center mb-6">
                     <div
@@ -103,14 +103,14 @@ export default function HowItWorks() {
                     <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3 tracking-tight">
                       {step.title}
                     </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed mb-5">
+                    <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mb-5">
                       {step.description}
                     </p>
                     
                     {/* Command */}
-                    <div className="bg-white/50 dark:bg-black/30 rounded-lg px-4 py-2.5 border border-gray-300/50 dark:border-gray-700/50">
-                      <code className="text-xs font-mono text-gray-700 dark:text-purple-400 font-medium">
-                        <span className="text-gray-400 dark:text-gray-500">$ </span>
+                    <div className="bg-gray-100/90 dark:bg-black/70 rounded-lg px-4 py-2.5 border border-gray-300/70 dark:border-gray-700/70">
+                      <code className="text-xs font-mono text-gray-900 dark:text-purple-300 font-semibold">
+                        <span className="text-gray-500 dark:text-gray-400">$ </span>
                         {step.command}
                       </code>
                     </div>
@@ -120,7 +120,7 @@ export default function HowItWorks() {
                 {/* Arrow connector - desktop only */}
                 {i < steps.length - 1 && (
                   <div className="hidden lg:flex absolute -right-3 top-24 z-10">
-                    <ArrowRight className="w-6 h-6 text-gray-300 dark:text-gray-600" />
+                    <ArrowRight className="w-6 h-6 text-gray-400 dark:text-gray-500" />
                   </div>
                 )}
               </motion.div>

@@ -21,6 +21,25 @@ export default function Home() {
         <CliDemo />
         <Architecture />
         <GetStarted />
+        
+        {/* Multi-Agent Showcase Link */}
+        <section className="py-16 px-4 sm:px-6 lg:px-8 text-center">
+          <div className="max-w-4xl mx-auto">
+            <h2 className="text-3xl font-bold text-white mb-4">
+              🤖 Explore Multi-Agent Features
+            </h2>
+            <p className="text-gray-300 mb-6">
+              See how Magneto's cost-effective AI agent orchestration works
+            </p>
+            <a
+              href="/agents"
+              className="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 transition-colors"
+            >
+              View Agent Showcase →
+            </a>
+          </div>
+        </section>
+        
         <Footer />
       </div>
     </main>

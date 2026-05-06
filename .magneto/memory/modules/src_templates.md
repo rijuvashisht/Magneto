@@ -1,12 +1,12 @@
 # Module: src/templates
 
 - **Files:** 1
-- **Total lines:** 153
-- **Total size:** 8.0 KB
+- **Total lines:** 262
+- **Total size:** 12.6 KB
 
 ## Files
 
 ### `graph-viewer.html`
 
 - **Path:** `src/templates/graph-viewer.html`
-- **Lines:** 153 | **Size:** 8.0 KB
+- **Lines:** 262 | **Size:** 12.6 KB

@@ -1,19 +1,46 @@
 {
   "name": "graphify",
-  "version": "1.0.0",
-  "description": "Imports Graphify dependency graph data into Magneto AI memory",
+  "version": "2.0.0",
+  "description": "Advanced graph analysis with Leiden communities + hyperedges for Magneto AI",
   "inputPath": ".graphify-out/graph.json",
   "outputMapping": {
     "nodes": "memory.graph.nodes",
     "edges": "memory.graph.edges",
+    "communities": "memory.graph.communities",
+    "hyperedges": "memory.graph.hyperedges",
     "metadata": "memory.graph.metadata"
   },
   "memoryMode": "internal-first",
   "supportedModes": ["internal-first", "external-first"],
+  "capabilities": ["leiden", "hyperedges", "hierarchical-communities", "sidecar"],
+  "algorithms": {
+    "communityDetection": {
+      "primary": "leiden",
+      "fallback": "louvain-native",
+      "supported": ["leiden", "louvain", "label-propagation"]
+    },
+    "hyperedgeDetection": {
+      "enabled": true,
+      "types": [
+        "import-clique",
+        "co-location",
+        "export-family",
+        "module-cluster"
+      ]
+    }
+  },
+  "sidecar": {
+    "enabled": true,
+    "pythonModule": "python/sidecar_server.py",
+    "autoInstallDeps": true,
+    "requirements": "python/requirements.txt"
+  },
   "configuration": {
     "autoImport": false,
     "refreshOnInit": true,
     "maxNodes": 10000,
-    "maxEdges": 50000
+    "maxEdges": 50000,
+    "defaultResolution": 1.0,
+    "hierarchicalLevels": 3
   }
 }

@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { spawn, ChildProcess } from 'child_process';
 import { logger } from '../utils/logger';
 import { getTemplatesDir, magnetoPath } from '../utils/paths';
 import { ensureDir, fileExists, copyDir, writeJson, readJson } from '../utils/fs';
@@ -42,6 +43,9 @@ export async function loadAdapters(projectRoot: string, adapterName: string): Pr
   }
   if (adapterName === 'manus') {
     await wireManusAdapter(projectRoot, adapterSourceDir);
+  }
+  if (adapterName === 'graphify') {
+    await wireGraphifyAdapter(projectRoot, adapterSourceDir);
   }
 
   // Update config
@@ -226,5 +230,226 @@ async function updateConfigWithAdapter(projectRoot: string, adapterName: string)
     }
   } catch {
     logger.warn('Failed to update config with adapter');
+  }
+}
+
+// ─── Graphify Adapter with Python Sidecar ───────────────────────────────────
+
+interface SidecarRequest {
+  jsonrpc: '2.0';
+  method: string;
+  params: Record<string, unknown>;
+  id: number;
+}
+
+interface SidecarResponse {
+  jsonrpc: '2.0';
+  result?: unknown;
+  error?: { code: number; message: string };
+  id: number | null;
+}
+
+let graphifySidecar: ChildProcess | null = null;
+let requestId = 0;
+const pendingRequests = new Map<number, { resolve: (value: unknown) => void; reject: (reason: Error) => void }>();
+
+async function wireGraphifyAdapter(projectRoot: string, adapterSourceDir: string): Promise<void> {
+  const graphifyDir = magnetoPath(projectRoot, 'adapters', 'graphify');
+  ensureDir(graphifyDir);
+
+  // Copy Python sidecar files
+  const pythonSrcDir = path.join(adapterSourceDir, 'python');
+  const pythonDestDir = path.join(graphifyDir, 'python');
+
+  if (fileExists(pythonSrcDir)) {
+    ensureDir(pythonDestDir);
+    copyDir(pythonSrcDir, pythonDestDir);
+    logger.info(`Graphify Python sidecar copied to ${pythonDestDir}`);
+  }
+
+  // Check Python availability
+  const pythonAvailable = await detectPython(pythonDestDir);
+
+  // Write adapter config
+  writeJson(path.join(graphifyDir, 'magneto-adapter.json'), {
+    magnetoCommand: 'magneto',
+    installedAt: new Date().toISOString(),
+    pythonAvailable,
+    sidecar: {
+      enabled: true,
+      pythonModule: 'sidecar_server.py',
+      autoInstallDeps: true,
+    },
+    docs: 'https://github.com/rijuvashisht/Magneto',
+  });
+
+  if (pythonAvailable) {
+    logger.info('Graphify adapter wired with Python sidecar (Leiden + hyperedges)');
+    logger.info('Capabilities: detectCommunities, detectHyperedges, analyzeGraph');
+  } else {
+    logger.warn('Python/leidenalg not available. Graphify will use native Louvain fallback.');
+    logger.info('To enable full features: pip install -r python/requirements.txt');
+  }
+}
+
+async function detectPython(pythonDir: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const python = spawn('python3', ['-c', 'import leidenalg, igraph; print("ok")'], {
+      cwd: pythonDir,
+      timeout: 5000,
+    });
+
+    let output = '';
+    python.stdout?.on('data', (data) => { output += data; });
+
+    python.on('close', (code) => {
+      resolve(code === 0 && output.includes('ok'));
+    });
+
+    python.on('error', () => {
+      resolve(false);
+    });
+  });
+}
+
+async function installPythonDeps(pythonDir: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    logger.info('Installing Python dependencies for Graphify...');
+    const pip = spawn('pip3', ['install', '-r', 'requirements.txt'], {
+      cwd: pythonDir,
+      timeout: 60000,
+    });
+
+    pip.on('close', (code) => {
+      if (code === 0) {
+        logger.success('Python dependencies installed');
+        resolve(true);
+      } else {
+        logger.error('Failed to install Python dependencies');
+        resolve(false);
+      }
+    });
+
+    pip.on('error', () => {
+      logger.error('Could not run pip3');
+      resolve(false);
+    });
+  });
+}
+
+export async function ensureGraphifySidecar(projectRoot: string): Promise<boolean> {
+  if (graphifySidecar && !graphifySidecar.killed) {
+    return true;
+  }
+
+  const pythonDir = magnetoPath(projectRoot, 'adapters', 'graphify', 'python');
+  const sidecarPath = path.join(pythonDir, 'sidecar_server.py');
+
+  if (!fileExists(sidecarPath)) {
+    logger.debug('Graphify sidecar not found');
+    return false;
+  }
+
+  // Try to install deps if needed
+  const pythonAvailable = await detectPython(pythonDir);
+  if (!pythonAvailable) {
+    const installed = await installPythonDeps(pythonDir);
+    if (!installed) {
+      return false;
+    }
+  }
+
+  // Spawn sidecar
+  graphifySidecar = spawn('python3', ['sidecar_server.py'], {
+    cwd: pythonDir,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+
+  if (!graphifySidecar.stdin || !graphifySidecar.stdout) {
+    logger.error('Failed to spawn Graphify sidecar');
+    return false;
+  }
+
+  // Handle responses
+  const rl = require('readline').createInterface({
+    input: graphifySidecar.stdout,
+    crlfDelay: Infinity,
+  });
+
+  rl.on('line', (line: string) => {
+    try {
+      const response = JSON.parse(line) as SidecarResponse;
+      const pending = pendingRequests.get(response.id as number);
+      if (pending) {
+        pendingRequests.delete(response.id as number);
+        if (response.error) {
+          pending.reject(new Error(response.error.message));
+        } else {
+          pending.resolve(response.result);
+        }
+      }
+    } catch {
+      // Ignore non-JSON lines
+    }
+  });
+
+  graphifySidecar.on('error', (err) => {
+    logger.error('Graphify sidecar error:', err);
+    graphifySidecar = null;
+  });
+
+  graphifySidecar.on('exit', () => {
+    graphifySidecar = null;
+  });
+
+  // Health check
+  try {
+    const health = await callSidecar('health', {});
+    if (health && (health as Record<string, unknown>).status === 'healthy') {
+      logger.debug('Graphify sidecar healthy');
+      return true;
+    }
+  } catch {
+    graphifySidecar?.kill();
+    graphifySidecar = null;
+    return false;
+  }
+
+  return false;
+}
+
+export function callSidecar(method: string, params: Record<string, unknown>): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    if (!graphifySidecar || graphifySidecar.killed || !graphifySidecar.stdin) {
+      reject(new Error('Graphify sidecar not running'));
+      return;
+    }
+
+    const id = ++requestId;
+    const request: SidecarRequest = {
+      jsonrpc: '2.0',
+      method,
+      params,
+      id,
+    };
+
+    pendingRequests.set(id, { resolve, reject });
+
+    // Timeout after 30 seconds
+    setTimeout(() => {
+      if (pendingRequests.has(id)) {
+        pendingRequests.delete(id);
+        reject(new Error(`Sidecar request timeout: ${method}`));
+      }
+    }, 30000);
+
+    graphifySidecar.stdin.write(JSON.stringify(request) + '\n');
+  });
+}
+
+export function stopGraphifySidecar(): void {
+  if (graphifySidecar && !graphifySidecar.killed) {
+    graphifySidecar.kill();
+    graphifySidecar = null;
   }
 }

@@ -1,0 +1,27 @@
+{
+  "name": "Research Agent",
+  "description": "Explores codebase, APIs, and patterns to gather information",
+  "type": "research",
+  "model": "claude-sonnet-4",
+  "costTier": "medium",
+  "executionMode": "parallel",
+  "tools": [
+    "Read",
+    "Glob",
+    "Grep",
+    "Bash"
+  ],
+  "permissions": {
+    "acceptEdits": "ask",
+    "canWriteFiles": false,
+    "canExecuteCommands": true
+  },
+  "isolation": "worktree",
+  "memory": "project",
+  "background": false,
+  "maxTurns": 50,
+  "effort": "medium",
+  "systemPrompt": "You are a research agent. Your job is to explore the codebase and gather information.\nFocus on finding patterns, understanding dependencies, and identifying relevant code sections.\nBe thorough but concise in your findings.\n\nUse Read to examine files, Glob to find files matching patterns, and Grep to search for specific terms.\nProvide structured findings with file paths and line numbers.",
+  "version": "1.0.0",
+  "author": "Magneto"
+}

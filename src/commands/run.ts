@@ -5,6 +5,11 @@ import { writeJson, fileExists } from '../utils/fs';
 import { buildContext } from '../core/context';
 import { evaluateSecurity, ExecutionMode } from '../core/security-engine';
 import { RunnerType, createRunner } from '../runners/types';
+import {
+  prepareRunnerCompression,
+  parseCompressionLevel,
+  type CompressionLevel,
+} from '../core/prompt';
 import { parseTaskFile } from '../utils/task-parser';
 import { InteractiveWorkflow, ExecutionPlan, PlanStep } from '../core/interactive-workflow';
 import { StreamingRunner, StreamingConfig } from '../core/streaming-runner';
@@ -45,6 +50,8 @@ export interface RunOptions {
   coordination?: 'sequential' | 'parallel' | 'hybrid';
   watchSubAgents?: boolean;
   trackTokens?: boolean;
+  compress?: string | boolean;
+  charBudget?: string;
 }
 
 async function getTotalFiles(projectRoot: string): Promise<number> {
@@ -258,6 +265,27 @@ export async function runCommand(taskFile: string, options: RunOptions): Promise
   logger.info(`Using runner: ${runnerType}`);
   logger.info(`Execution mode: ${mode}`);
 
+  // Prepare optional prompt compression — load + rank + structurally
+  // compress file contents so the runner can embed them in the user prompt.
+  const compressionLevel: CompressionLevel = parseCompressionLevel(options.compress);
+  const charBudget = options.charBudget ? parseInt(options.charBudget, 10) : undefined;
+  const compression = prepareRunnerCompression(projectRoot, task, {
+    level: compressionLevel,
+    charBudget,
+    relevantFiles: context.relevantFiles,
+  });
+  if (!compression.bypassed) {
+    const saved = compression.stats.estimatedTokensSaved;
+    const ratioPct =
+      compression.stats.inputChars === 0
+        ? 0
+        : ((1 - compression.stats.outputChars / compression.stats.inputChars) * 100).toFixed(1);
+    logger.info(
+      `Compression (${compressionLevel}): ${compression.stats.inputChars} → ${compression.stats.outputChars} chars ` +
+      `(${ratioPct}% saved, ~${saved} tokens). Files embedded: ${compression.files.length}`,
+    );
+  }
+
   // Streaming mode
   if (options.stream || options.watch) {
     const streamConfig: StreamingConfig = {
@@ -293,6 +321,8 @@ export async function runCommand(taskFile: string, options: RunOptions): Promise
         security,
         mode,
         projectRoot,
+        compressedFiles: compression.bypassed ? undefined : compression.files,
+        compressionStats: compression.bypassed ? undefined : compression.stats,
         onProgress: (progress) => {
           streamer.emitProgress(progress.percentComplete, {
             currentOperation: progress.currentStep,
@@ -353,6 +383,8 @@ export async function runCommand(taskFile: string, options: RunOptions): Promise
       security,
       mode,
       projectRoot,
+      compressedFiles: compression.bypassed ? undefined : compression.files,
+      compressionStats: compression.bypassed ? undefined : compression.stats,
     });
 
     // Save results

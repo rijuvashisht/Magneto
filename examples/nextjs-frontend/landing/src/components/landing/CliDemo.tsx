@@ -240,12 +240,12 @@ export default function CliDemo() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="text-center mb-12"
+          className="text-center mb-12 rounded-3xl bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md shadow-lg shadow-black/5 dark:shadow-black/30 border border-gray-200/70 dark:border-gray-800/70 px-6 py-10"
         >
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
             See It In Action
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-xl mx-auto">
+          <p className="text-gray-800 dark:text-gray-200 text-lg max-w-xl mx-auto">
             Pick your stack. Watch Magneto work.
           </p>
         </motion.div>
@@ -263,8 +263,8 @@ export default function CliDemo() {
               onClick={() => handleTabClick(s.id)}
               className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 border ${
                 activeId === s.id
-                  ? "bg-[#58a6ff] border-[#58a6ff] text-[#0d1117] shadow-lg shadow-[#58a6ff]/20"
-                  : "bg-[#161b22] border-[#30363d] text-[#8b949e] hover:border-[#58a6ff]/50 hover:text-white"
+                  ? "bg-[#8250df] border-[#a855f7] text-white shadow-lg shadow-[#a855f7]/25"
+                  : "bg-[#0d1117]/95 border-[#30363d] text-gray-100 hover:border-[#d2a8ff]/60 hover:text-white"
               }`}
             >
               <span>{s.emoji}</span>
@@ -278,7 +278,7 @@ export default function CliDemo() {
           key={activeId + "-sub"}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="text-center text-sm text-[#8b949e] mb-4 font-mono"
+          className="text-center text-sm text-gray-700 dark:text-gray-300 mb-4 font-mono"
         >
           {active.subtitle}
         </motion.p>
@@ -295,13 +295,13 @@ export default function CliDemo() {
             <div className="w-3 h-3 rounded-full bg-[#f85149]" />
             <div className="w-3 h-3 rounded-full bg-[#e3b341]" />
             <div className="w-3 h-3 rounded-full bg-[#3fb950]" />
-            <span className="ml-3 text-xs text-[#8b949e] font-mono flex-1">
+            <span className="ml-3 text-xs text-gray-300 font-mono flex-1">
               magneto — ~/my-project
             </span>
             {/* Replay button */}
             <button
               onClick={() => setPlayKey((k) => k + 1)}
-              className="text-[#8b949e] hover:text-white transition-colors text-xs font-mono flex items-center gap-1 px-2 py-0.5 rounded border border-[#30363d] hover:border-[#58a6ff]/50"
+              className="text-gray-300 hover:text-white transition-colors text-xs font-mono flex items-center gap-1 px-2 py-0.5 rounded border border-[#30363d] hover:border-[#58a6ff]/50"
               title="Replay"
             >
               ↺ replay
@@ -323,7 +323,7 @@ export default function CliDemo() {
         </motion.div>
 
         {/* Hint */}
-        <p className="text-center text-xs text-[#484f58] mt-4 font-mono">
+        <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-4 font-mono">
           click a scenario tab to switch · ↺ to replay
         </p>
       </div>

@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Magneto AI — Knowledge Graph</title>
-<script src="https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js"></script>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #0d1117; color: #c9d1d9; }
@@ -13,139 +12,413 @@
   #header .stats { font-size: 13px; color: #8b949e; }
   #search-box { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 6px 12px; color: #c9d1d9; font-size: 13px; width: 260px; }
   #search-box:focus { outline: none; border-color: #58a6ff; }
-  #filter-bar { padding: 8px 20px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; gap: 8px; flex-wrap: wrap; }
+  #filter-bar { padding: 8px 20px; background: #161b22; border-bottom: 1px solid #30363d; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .filter-btn { background: #21262d; border: 1px solid #30363d; border-radius: 20px; padding: 4px 12px; font-size: 12px; color: #8b949e; cursor: pointer; }
   .filter-btn.active { background: #1f6feb33; border-color: #58a6ff; color: #58a6ff; }
   .filter-btn:hover { border-color: #58a6ff; }
+  .filter-btn.hyperedge { background: #7ee78733; border-color: #7ee787; color: #7ee787; }
+  .filter-btn.hyperedge.active { background: #7ee787; color: #0d1117; }
+  .filter-btn.hierarchy { background: #d2a8ff33; border-color: #d2a8ff; color: #d2a8ff; }
+  .filter-btn.hierarchy.active { background: #d2a8ff; color: #0d1117; }
+  .filter-divider { width: 1px; height: 20px; background: #30363d; margin: 0 4px; }
   #graph-container { width: 100%; height: calc(100vh - 100px); }
   #tooltip { position: absolute; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; font-size: 13px; max-width: 320px; pointer-events: none; display: none; z-index: 100; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
   #tooltip h3 { color: #58a6ff; margin-bottom: 6px; font-size: 14px; }
   #tooltip .prop { color: #8b949e; margin: 2px 0; }
   #tooltip .prop strong { color: #c9d1d9; }
+  #loading { position: fixed; inset: 0; background: #0d1117; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 200; }
+  #loading h2 { color: #58a6ff; margin-bottom: 12px; font-size: 18px; }
+  #loading .msg { color: #8b949e; font-size: 14px; }
+  #loading .spinner { width: 40px; height: 40px; border: 3px solid #30363d; border-top-color: #58a6ff; border-radius: 50%; animation: spin 0.8s linear infinite; margin-bottom: 16px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #error-banner { display: none; padding: 16px 20px; background: #3d1114; border-bottom: 1px solid #f8514966; color: #f85149; font-size: 14px; }
 </style>
 </head>
 <body>
+<div id="loading"><div class="spinner"></div><h2>Loading Knowledge Graph...</h2><div class="msg" id="loading-msg">Loading vis-network library...</div></div>
+<div id="error-banner"></div>
 <div id="header">
   <h1>⚡ Magneto AI — Knowledge Graph</h1>
   <input id="search-box" type="text" placeholder="Search nodes..." />
   <span class="stats" id="stats"></span>
 </div>
-<div id="filter-bar" id="filters"></div>
+<div id="filter-bar"></div>
 <div id="graph-container"></div>
 <div id="tooltip"></div>
 
 <script>
+function showError(msg) {
+  var b = document.getElementById('error-banner');
+  b.textContent = msg;
+  b.style.display = 'block';
+  var l = document.getElementById('loading');
+  if (l) l.style.display = 'none';
+  console.error('[Magneto Graph]', msg);
+}
+
+function loadVisNetwork(cb) {
+  var urls = [
+    'https://unpkg.com/vis-network@9.1.9/standalone/umd/vis-network.min.js',
+    'https://cdn.jsdelivr.net/npm/vis-network@9.1.9/standalone/umd/vis-network.min.js'
+  ];
+  var idx = 0;
+  function tryNext() {
+    if (idx >= urls.length) { cb(new Error('Failed to load vis-network from CDN. Check your internet connection.')); return; }
+    var s = document.createElement('script');
+    s.src = urls[idx++];
+    s.onload = function() { cb(null); };
+    s.onerror = function() { tryNext(); };
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+</script>
+<script>
 // ── Graph data injected by Magneto ──────────────────────────────────────────
-const GRAPH_DATA = __GRAPH_JSON__;
+var GRAPH_DATA;
+try {
+  GRAPH_DATA = __GRAPH_JSON__;
+} catch(e) {
+  showError('Failed to parse graph data: ' + e.message);
+}
 
-// ── Color palette per community ─────────────────────────────────────────────
-const PALETTE = [
-  '#58a6ff','#f78166','#7ee787','#d2a8ff','#ffa657',
-  '#ff7b72','#79c0ff','#a5d6ff','#ffd866','#ff9bce',
-  '#b392f0','#56d4dd','#dbedff','#fddf68','#ffab70',
-];
+if (GRAPH_DATA) {
+  document.getElementById('loading-msg').textContent = 'Preparing ' + GRAPH_DATA.nodes.length + ' nodes...';
+  loadVisNetwork(function(err) {
+    if (err) { showError(err.message); return; }
+    try { initGraph(); } catch(e) { showError('Graph init error: ' + e.message); console.error(e); }
+  });
+}
 
-const TYPE_SHAPES = {
-  file: 'dot', module: 'diamond', class: 'triangle',
-  function: 'square', interface: 'triangleDown', type: 'star',
-  export: 'dot', package: 'hexagon',
-};
+function initGraph() {
+  var loadingMsg = document.getElementById('loading-msg');
 
-// ── Build vis.js datasets ───────────────────────────────────────────────────
-const visNodes = GRAPH_DATA.nodes.map(n => ({
-  id: n.id,
-  label: n.label,
-  title: `${n.type}: ${n.label}`,
-  shape: TYPE_SHAPES[n.type] || 'dot',
-  color: {
-    background: PALETTE[(n.community || 0) % PALETTE.length],
-    border: n.isGodNode ? '#ffd866' : PALETTE[(n.community || 0) % PALETTE.length],
-    highlight: { background: '#ffd866', border: '#ffd866' },
-  },
-  size: Math.max(8, Math.min(40, (n.degree || 1) * 2)),
-  borderWidth: n.isGodNode ? 3 : 1,
-  font: { color: '#c9d1d9', size: n.isGodNode ? 14 : 11 },
-  _data: n,
-}));
+  // ── Color palette per community ───────────────────────────────────────────
+  var PALETTE = [
+    '#58a6ff','#f78166','#7ee787','#d2a8ff','#ffa657',
+    '#ff7b72','#79c0ff','#a5d6ff','#ffd866','#ff9bce',
+    '#b392f0','#56d4dd','#dbedff','#fddf68','#ffab70',
+  ];
 
-const visEdges = GRAPH_DATA.edges.map((e, i) => ({
-  id: 'e' + i,
-  from: e.source,
-  to: e.target,
-  label: e.relation,
-  arrows: 'to',
-  color: { color: e.tag === 'EXTRACTED' ? '#30363d' : '#21262d', opacity: 0.6 },
-  font: { color: '#484f58', size: 9, strokeWidth: 0 },
-  smooth: { type: 'continuous' },
-  width: e.confidence,
-  _data: e,
-}));
-
-// ── Stats ───────────────────────────────────────────────────────────────────
-document.getElementById('stats').textContent =
-  `${GRAPH_DATA.metadata.totalNodes} nodes · ${GRAPH_DATA.metadata.totalEdges} edges · ${GRAPH_DATA.metadata.totalCommunities} communities`;
-
-// ── Type filters ────────────────────────────────────────────────────────────
-const types = [...new Set(GRAPH_DATA.nodes.map(n => n.type))];
-const filterBar = document.getElementById('filter-bar');
-const activeTypes = new Set(types);
-
-types.forEach(t => {
-  const btn = document.createElement('button');
-  btn.className = 'filter-btn active';
-  btn.textContent = t;
-  btn.onclick = () => {
-    if (activeTypes.has(t)) { activeTypes.delete(t); btn.classList.remove('active'); }
-    else { activeTypes.add(t); btn.classList.add('active'); }
-    applyFilters();
+  var TYPE_SHAPES = {
+    file: 'dot', module: 'diamond', class: 'triangle',
+    function: 'square', interface: 'triangleDown', type: 'star',
+    export: 'dot', package: 'hexagon',
   };
-  filterBar.appendChild(btn);
-});
 
-// ── Network ─────────────────────────────────────────────────────────────────
-const container = document.getElementById('graph-container');
-const data = { nodes: new vis.DataSet(visNodes), edges: new vis.DataSet(visEdges) };
-const options = {
-  physics: { solver: 'forceAtlas2Based', forceAtlas2Based: { gravitationalConstant: -40, springLength: 100 }, stabilization: { iterations: 150 } },
-  interaction: { hover: true, tooltipDelay: 100, navigationButtons: false, keyboard: true },
-  edges: { font: { align: 'middle' } },
-};
-const network = new vis.Network(container, data, options);
+  var isLargeGraph = GRAPH_DATA.nodes.length > 500;
 
-// ── Tooltip ─────────────────────────────────────────────────────────────────
-const tooltip = document.getElementById('tooltip');
-network.on('hoverNode', (e) => {
-  const node = GRAPH_DATA.nodes.find(n => n.id === e.node);
-  if (!node) return;
-  let html = `<h3>${node.label}</h3>`;
-  html += `<div class="prop"><strong>Type:</strong> ${node.type}</div>`;
-  if (node.file) html += `<div class="prop"><strong>File:</strong> ${node.file}</div>`;
-  if (node.module) html += `<div class="prop"><strong>Module:</strong> ${node.module}</div>`;
-  html += `<div class="prop"><strong>Community:</strong> ${node.community}</div>`;
-  html += `<div class="prop"><strong>Degree:</strong> ${node.degree}</div>`;
-  if (node.isGodNode) html += `<div class="prop" style="color:#ffd866"><strong>★ God Node</strong></div>`;
-  tooltip.innerHTML = html;
-  tooltip.style.display = 'block';
-  const pos = e.event.center || e.event;
-  tooltip.style.left = (pos.x || e.event.clientX) + 12 + 'px';
-  tooltip.style.top = (pos.y || e.event.clientY) + 12 + 'px';
-});
-network.on('blurNode', () => { tooltip.style.display = 'none'; });
+  // ── Build vis.js datasets ─────────────────────────────────────────────────
+  loadingMsg.textContent = 'Building node dataset...';
+  var visNodes = GRAPH_DATA.nodes.map(function(n) {
+    return {
+      id: n.id,
+      label: n.label,
+      title: n.type + ': ' + n.label,
+      shape: TYPE_SHAPES[n.type] || 'dot',
+      color: {
+        background: PALETTE[(n.community || 0) % PALETTE.length],
+        border: n.isGodNode ? '#ffd866' : PALETTE[(n.community || 0) % PALETTE.length],
+        highlight: { background: '#ffd866', border: '#ffd866' },
+      },
+      size: Math.max(8, Math.min(40, (n.degree || 1) * 2)),
+      borderWidth: n.isGodNode ? 3 : 1,
+      font: { color: '#c9d1d9', size: n.isGodNode ? 14 : (isLargeGraph ? 0 : 11) },
+    };
+  });
 
-// ── Search ──────────────────────────────────────────────────────────────────
-document.getElementById('search-box').addEventListener('input', (e) => {
-  const q = e.target.value.toLowerCase();
-  if (!q) { data.nodes.update(visNodes.map(n => ({ id: n.id, hidden: false }))); return; }
-  const matching = new Set();
-  GRAPH_DATA.nodes.forEach(n => { if (n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q)) matching.add(n.id); });
-  data.nodes.update(visNodes.map(n => ({ id: n.id, hidden: !matching.has(n.id) })));
-});
+  loadingMsg.textContent = 'Building edge dataset...';
+  var visEdges = GRAPH_DATA.edges.map(function(e, i) {
+    return {
+      id: 'e' + i,
+      from: e.source,
+      to: e.target,
+      arrows: 'to',
+      color: { color: e.tag === 'EXTRACTED' ? '#30363d' : '#21262d', opacity: 0.6 },
+      font: { color: '#484f58', size: 0 },
+      smooth: isLargeGraph ? false : { type: 'continuous' },
+      width: Math.max(0.5, e.confidence || 1),
+    };
+  });
 
-// ── Filter ──────────────────────────────────────────────────────────────────
-function applyFilters() {
-  const visible = new Set();
-  GRAPH_DATA.nodes.forEach(n => { if (activeTypes.has(n.type)) visible.add(n.id); });
-  data.nodes.update(visNodes.map(n => ({ id: n.id, hidden: !visible.has(n.id) })));
+  // ── Stats ─────────────────────────────────────────────────────────────────
+  var statsText = (GRAPH_DATA.metadata.totalNodes || GRAPH_DATA.nodes.length) + ' nodes · ' +
+    (GRAPH_DATA.metadata.totalEdges || GRAPH_DATA.edges.length) + ' edges · ' +
+    (GRAPH_DATA.metadata.totalCommunities || '?') + ' communities';
+  if (GRAPH_DATA.metadata.totalHyperedges) {
+    statsText += ' · ' + GRAPH_DATA.metadata.totalHyperedges + ' hyperedges';
+  }
+  if (GRAPH_DATA.metadata.communityAlgorithm) {
+    statsText += ' · ' + GRAPH_DATA.metadata.communityAlgorithm + ' algo';
+  }
+  document.getElementById('stats').textContent = statsText;
+
+  // ── Type filters ──────────────────────────────────────────────────────────
+  var types = [];
+  var seen = {};
+  GRAPH_DATA.nodes.forEach(function(n) { if (!seen[n.type]) { seen[n.type] = 1; types.push(n.type); } });
+  var filterBar = document.getElementById('filter-bar');
+  var activeTypes = {};
+  types.forEach(function(t) { activeTypes[t] = true; });
+
+  types.forEach(function(t) {
+    var btn = document.createElement('button');
+    btn.className = 'filter-btn active';
+    btn.textContent = t;
+    btn.onclick = function() {
+      if (activeTypes[t]) { delete activeTypes[t]; btn.classList.remove('active'); }
+      else { activeTypes[t] = true; btn.classList.add('active'); }
+      applyFilters();
+    };
+    filterBar.appendChild(btn);
+  });
+
+  // Add divider if we have hyperedges or hierarchical communities
+  if ((GRAPH_DATA.hyperedges && GRAPH_DATA.hyperedges.length > 0) || GRAPH_DATA.communityHierarchy) {
+    var divider = document.createElement('div');
+    divider.className = 'filter-divider';
+    filterBar.appendChild(divider);
+  }
+
+  // ── Hyperedge toggle ──────────────────────────────────────────────────────
+  var showHyperedges = false;
+  var hyperedgeNodes = [];
+  if (GRAPH_DATA.hyperedges && GRAPH_DATA.hyperedges.length > 0) {
+    var heBtn = document.createElement('button');
+    heBtn.className = 'filter-btn hyperedge';
+    heBtn.textContent = '🔷 Hyperedges (' + GRAPH_DATA.hyperedges.length + ')';
+    heBtn.onclick = function() {
+      showHyperedges = !showHyperedges;
+      heBtn.classList.toggle('active');
+      toggleHyperedges();
+    };
+    filterBar.appendChild(heBtn);
+  }
+
+  // ── Hierarchical communities toggle ───────────────────────────────────────
+  var showHierarchy = false;
+  if (GRAPH_DATA.communityHierarchy) {
+    var hiBtn = document.createElement('button');
+    hiBtn.className = 'filter-btn hierarchy';
+    hiBtn.textContent = '🔶 Hierarchy (' + GRAPH_DATA.communityHierarchy.levels + ' levels)';
+    hiBtn.onclick = function() {
+      showHierarchy = !showHierarchy;
+      hiBtn.classList.toggle('active');
+      toggleHierarchy();
+    };
+    filterBar.appendChild(hiBtn);
+  }
+
+  // ── Hyperedge visualization ─────────────────────────────────────────────
+  function toggleHyperedges() {
+    if (!GRAPH_DATA.hyperedges) return;
+
+    // Update node colors based on hyperedge membership
+    var nodeHyperedgeColors = {};
+    var HYPEREDGE_COLORS = ['#7ee787', '#56d4dd', '#f78166', '#d2a8ff', '#ff7b72'];
+
+    if (showHyperedges) {
+      // Assign colors to nodes based on hyperedge membership
+      GRAPH_DATA.hyperedges.forEach(function(he, idx) {
+        var color = HYPEREDGE_COLORS[idx % HYPEREDGE_COLORS.length];
+        he.nodes.forEach(function(nodeId) {
+          nodeHyperedgeColors[nodeId] = color;
+        });
+      });
+    }
+
+    // Update node dataset
+    var updates = visNodes.map(function(n) {
+      var baseColor = PALETTE[(GRAPH_DATA.nodes.find(function(nn) { return nn.id === n.id; })?.community || 0) % PALETTE.length];
+      var isInHyperedge = nodeHyperedgeColors[n.id];
+      var isGod = GRAPH_DATA.nodes.find(function(nn) { return nn.id === n.id; })?.isGodNode;
+
+      return {
+        id: n.id,
+        color: {
+          background: isInHyperedge || baseColor,
+          border: isGod ? '#ffd866' : (isInHyperedge || baseColor),
+          highlight: { background: '#ffd866', border: '#ffd866' },
+        },
+        borderWidth: isInHyperedge ? 4 : (isGod ? 3 : 1),
+        borderWidthSelected: isInHyperedge ? 6 : 4,
+      };
+    });
+
+    nodeDS.update(updates);
+  }
+
+  // ── Hierarchical communities visualization ─────────────────────────────────
+  function toggleHierarchy() {
+    if (!GRAPH_DATA.communityHierarchy) return;
+
+    // Get communities at the highest level
+    var topLevelComms = GRAPH_DATA.communityHierarchy.communities.filter(function(c) {
+      return c.level === 0;
+    });
+
+    var HIERARCHY_COLORS = ['#58a6ff', '#f78166', '#7ee787', '#d2a8ff', '#ffa657'];
+
+    // Update node colors based on top-level community
+    var updates = visNodes.map(function(n) {
+      var nodeData = GRAPH_DATA.nodes.find(function(nn) { return nn.id === n.id; });
+      var commId = nodeData?.community;
+      var isGod = nodeData?.isGodNode;
+
+      // Find which top-level community this node belongs to
+      var topLevelColor = null;
+      if (showHierarchy && commId !== undefined) {
+        var hierComm = GRAPH_DATA.communityHierarchy.communities.find(function(c) {
+          return c.level === 0 && c.nodes && c.nodes.includes(n.id);
+        });
+        if (hierComm) {
+          var commIndex = parseInt(hierComm.id.split('_').pop() || '0', 10);
+          topLevelColor = HIERARCHY_COLORS[commIndex % HIERARCHY_COLORS.length];
+        }
+      }
+
+      var baseColor = topLevelColor || PALETTE[(commId || 0) % PALETTE.length];
+
+      return {
+        id: n.id,
+        color: {
+          background: baseColor,
+          border: isGod ? '#ffd866' : baseColor,
+          highlight: { background: '#ffd866', border: '#ffd866' },
+        },
+      };
+    });
+
+    nodeDS.update(updates);
+  }
+
+  // ── Network ───────────────────────────────────────────────────────────────
+  loadingMsg.textContent = 'Initializing physics engine...';
+  var container = document.getElementById('graph-container');
+  var nodeDS = new vis.DataSet(visNodes);
+  var edgeDS = new vis.DataSet(visEdges);
+  var data = { nodes: nodeDS, edges: edgeDS };
+
+  var stabIterations = isLargeGraph ? 80 : 150;
+  var options = {
+    physics: {
+      solver: 'forceAtlas2Based',
+      forceAtlas2Based: { gravitationalConstant: isLargeGraph ? -30 : -40, springLength: isLargeGraph ? 60 : 100 },
+      stabilization: { enabled: true, iterations: stabIterations, updateInterval: 25 },
+    },
+    interaction: { hover: true, tooltipDelay: 100, navigationButtons: false, keyboard: true },
+    edges: { font: { align: 'middle' } },
+    nodes: { scaling: { label: { enabled: true, min: 8, max: 18 } } },
+  };
+  var network = new vis.Network(container, data, options);
+
+  // ── Show stabilization progress ───────────────────────────────────────────
+  network.on('stabilizationProgress', function(p) {
+    var pct = Math.round(p.iterations / p.total * 100);
+    loadingMsg.textContent = 'Laying out graph... ' + pct + '%';
+  });
+
+  network.on('stabilizationIterationsDone', function() {
+    network.setOptions({ physics: { enabled: false } });
+    document.getElementById('loading').style.display = 'none';
+  });
+
+  // Fallback: if stabilization takes too long, hide loading after timeout
+  setTimeout(function() {
+    var ld = document.getElementById('loading');
+    if (ld && ld.style.display !== 'none') {
+      ld.style.display = 'none';
+      network.setOptions({ physics: { enabled: false } });
+    }
+  }, 15000);
+
+  // ── Tooltip ───────────────────────────────────────────────────────────────
+  var tooltip = document.getElementById('tooltip');
+  network.on('hoverNode', function(ev) {
+    var node = null;
+    for (var i = 0; i < GRAPH_DATA.nodes.length; i++) {
+      if (GRAPH_DATA.nodes[i].id === ev.node) { node = GRAPH_DATA.nodes[i]; break; }
+    }
+    if (!node) return;
+    var html = '<h3>' + node.label + '</h3>';
+    html += '<div class="prop"><strong>Type:</strong> ' + node.type + '</div>';
+    if (node.file) html += '<div class="prop"><strong>File:</strong> ' + node.file + '</div>';
+    if (node.module) html += '<div class="prop"><strong>Module:</strong> ' + node.module + '</div>';
+    html += '<div class="prop"><strong>Community:</strong> ' + node.community + '</div>';
+    html += '<div class="prop"><strong>Degree:</strong> ' + node.degree + '</div>';
+    if (node.isGodNode) html += '<div class="prop" style="color:#ffd866"><strong>God Node</strong></div>';
+
+    // Show hyperedge membership if applicable
+    if (GRAPH_DATA.hyperedges) {
+      var memberHyperedges = GRAPH_DATA.hyperedges.filter(function(he) {
+        return he.nodes && he.nodes.includes(node.id);
+      });
+      if (memberHyperedges.length > 0) {
+        html += '<div class="prop" style="color:#7ee787; margin-top:8px;"><strong>Hyperedges:</strong></div>';
+        memberHyperedges.slice(0, 3).forEach(function(he) {
+          var heLabel = he.type;
+          if (he.metadata && he.metadata.importLabel) {
+            heLabel += ': ' + he.metadata.importLabel;
+          }
+          html += '<div class="prop" style="color:#7ee787; padding-left:8px;">• ' + heLabel + '</div>';
+        });
+        if (memberHyperedges.length > 3) {
+          html += '<div class="prop" style="color:#7ee787; padding-left:8px;">... and ' + (memberHyperedges.length - 3) + ' more</div>';
+        }
+      }
+    }
+
+    // Show hierarchical community info if applicable
+    if (GRAPH_DATA.communityHierarchy) {
+      var hierComms = GRAPH_DATA.communityHierarchy.communities.filter(function(c) {
+        return c.nodes && c.nodes.includes(node.id);
+      });
+      if (hierComms.length > 0) {
+        html += '<div class="prop" style="color:#d2a8ff; margin-top:8px;"><strong>Hierarchical Communities:</strong></div>';
+        hierComms.forEach(function(c) {
+          html += '<div class="prop" style="color:#d2a8ff; padding-left:8px;">L' + c.level + ': ' + c.dominantType + ' (' + c.size + ' nodes)</div>';
+        });
+      }
+    }
+
+    tooltip.innerHTML = html;
+    tooltip.style.display = 'block';
+    var pos = ev.event.center || ev.event;
+    tooltip.style.left = ((pos.x || ev.event.clientX) + 12) + 'px';
+    tooltip.style.top = ((pos.y || ev.event.clientY) + 12) + 'px';
+  });
+  network.on('blurNode', function() { tooltip.style.display = 'none'; });
+
+  // ── Search ────────────────────────────────────────────────────────────────
+  document.getElementById('search-box').addEventListener('input', function(ev) {
+    var q = ev.target.value.toLowerCase();
+    if (!q) { nodeDS.update(visNodes.map(function(n) { return { id: n.id, hidden: false }; })); return; }
+    var matching = {};
+    GRAPH_DATA.nodes.forEach(function(n) { if (n.label.toLowerCase().indexOf(q) >= 0 || n.id.toLowerCase().indexOf(q) >= 0) matching[n.id] = true; });
+    nodeDS.update(visNodes.map(function(n) { return { id: n.id, hidden: !matching[n.id] }; }));
+  });
+
+  // ── Filter ────────────────────────────────────────────────────────────────
+  function applyFilters() {
+    var visible = {};
+    GRAPH_DATA.nodes.forEach(function(n) { if (activeTypes[n.type]) visible[n.id] = true; });
+    nodeDS.update(visNodes.map(function(n) { return { id: n.id, hidden: !visible[n.id] }; }));
+  }
+
+  // ── Show labels on zoom ───────────────────────────────────────────────────
+  if (isLargeGraph) {
+    network.on('zoom', function() {
+      var scale = network.getScale();
+      var showLabels = scale > 0.7;
+      if (showLabels !== network._labelsVisible) {
+        network._labelsVisible = showLabels;
+        nodeDS.update(visNodes.map(function(n) {
+          return { id: n.id, font: { color: showLabels ? '#c9d1d9' : 'transparent', size: 11 } };
+        }));
+      }
+    });
+    network._labelsVisible = false;
+  }
 }
 </script>
 </body>

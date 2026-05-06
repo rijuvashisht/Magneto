@@ -6,11 +6,18 @@ import { fileExists, writeText } from '../utils/fs';
 import { buildContext, TaskInput } from '../core/context';
 import { evaluateSecurity } from '../core/security-engine';
 import { parseTaskFile } from '../utils/task-parser';
+import {
+  compressContext,
+  parseCompressionLevel,
+  type CompressionLevel,
+} from '../core/prompt';
 
 export interface GenerateOptions {
   output?: string;
   clipboard?: boolean;
   role?: string;
+  compress?: string | boolean;
+  charBudget?: string;
 }
 
 export async function generateCommand(taskFile: string, options: GenerateOptions): Promise<void> {
@@ -40,7 +47,17 @@ export async function generateCommand(taskFile: string, options: GenerateOptions
   const rolePacks = loadRolePacks(projectRoot, context.roles);
 
   // Load relevant file contents
-  const fileContents = loadScopedFiles(projectRoot, task.scope || []);
+  const rawFileContents = loadScopedFiles(projectRoot, task.scope || []);
+
+  // Optional Layer 1+2 compression (rank + structural strip).
+  const compressionLevel: CompressionLevel = parseCompressionLevel(options.compress);
+  const charBudget = options.charBudget ? parseInt(options.charBudget, 10) : undefined;
+  const fileContents = applyCompression(
+    task,
+    rawFileContents,
+    compressionLevel,
+    charBudget,
+  );
 
   // Load memory context if available
   const memory = loadMemoryContext(projectRoot);
@@ -230,6 +247,37 @@ function loadRolePacks(projectRoot: string, roles: string[]): Record<string, str
     }
   }
   return packs;
+}
+
+/**
+ * Run loaded file contents through the rank+compress pipeline.
+ * Falls back to the raw map when compression is off.
+ */
+function applyCompression(
+  task: TaskInput,
+  raw: Record<string, string>,
+  level: CompressionLevel,
+  charBudget: number | undefined,
+): Record<string, string> {
+  if (level === 'off') return raw;
+
+  const files = Object.entries(raw).map(([filePath, content]) => ({ filePath, content }));
+  const result = compressContext(task, files, { level, charBudget });
+
+  const out: Record<string, string> = {};
+  for (const f of result.files) {
+    out[f.filePath] = f.content;
+  }
+
+  const ratioPct = ((1 - result.stats.ratio) * 100).toFixed(1);
+  logger.info(
+    `Compression (${level}): ${result.stats.inputChars} → ${result.stats.outputChars} chars ` +
+    `(${ratioPct}% saved, ~${result.stats.estimatedTokensSaved} tokens). ` +
+    `Files kept: ${result.stats.outputFiles}/${result.stats.inputFiles}` +
+    (result.stats.droppedForBudget > 0 ? `, dropped for budget: ${result.stats.droppedForBudget}` : ''),
+  );
+
+  return out;
 }
 
 function loadScopedFiles(projectRoot: string, scope: string[]): Record<string, string> {

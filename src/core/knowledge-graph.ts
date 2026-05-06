@@ -23,6 +23,13 @@ export type EdgeType =
   | 'depends' 
   | 'relates';
 
+export type HyperedgeType =
+  | 'import-clique'
+  | 'co-location'
+  | 'export-family'
+  | 'module-cluster'
+  | 'custom';
+
 export interface GraphNode {
   id: string;
   label: string;
@@ -63,6 +70,42 @@ export interface GraphEdge {
   };
 }
 
+export interface Hyperedge {
+  id: string;
+  type: HyperedgeType;
+  nodes: string[];
+  weight: number;
+  metadata: {
+    detectedBy: 'graphify' | 'native';
+    detectionMethod: string;
+    confidence: number;
+    commonImport?: string;
+    importLabel?: string;
+    directory?: string;
+    namePrefix?: string;
+    module?: string;
+    internalEdges?: number;
+    sharedExports?: number;
+  };
+}
+
+export interface HierarchicalCommunity {
+  id: string;
+  level: number;
+  parentId?: string;
+  nodes: string[];
+  size: number;
+  dominantType: string;
+  godNode?: string;
+  childCommunities?: string[];
+}
+
+export interface CommunityHierarchy {
+  levels: number;
+  communities: HierarchicalCommunity[];
+  modularity?: number;
+}
+
 export interface KnowledgeGraph {
   nodes: GraphNode[];
   edges: GraphEdge[];
@@ -72,10 +115,13 @@ export interface KnowledgeGraph {
     totalNodes: number;
     totalEdges: number;
     totalCommunities: number;
+    totalHyperedges?: number;
     density: number;
     averageDegree: number;
     generatedAt: string;
     version: string;
+    communityAlgorithm?: 'leiden' | 'louvain' | 'label-propagation';
+    modularity?: number;
   };
   communities: Array<{
     id: number;
@@ -83,6 +129,8 @@ export interface KnowledgeGraph {
     dominantType: string;
     godNode?: string;
   }>;
+  hyperedges?: Hyperedge[];
+  communityHierarchy?: CommunityHierarchy;
 }
 
 export interface GraphQuery {

@@ -17,6 +17,9 @@ export interface AnalyzeOptions {
   exclude?: string[];
   deep?: boolean;
   viz?: boolean;
+  communityAlgo?: 'louvain' | 'leiden' | 'label-propagation';
+  hyperedges?: boolean;
+  communityResolution?: string;
 }
 
 interface FileInfo {
@@ -126,10 +129,149 @@ export async function analyzeCommand(options: AnalyzeOptions): Promise<void> {
   // ── Knowledge Graph ─────────────────────────────────────────────────────────
   logger.info('Building knowledge graph...');
 
-  const graph = buildKnowledgeGraph(
+  let graph = buildKnowledgeGraph(
     parsedFiles as unknown as GraphFileInfo[],
     modules as unknown as GraphModuleSummary[]
   );
+
+  // Enhance with Graphify sidecar (Leiden + hyperedges) if available
+  if (options.communityAlgo === 'leiden' || options.hyperedges) {
+    const { ensureGraphifySidecar, callSidecar } = await import('../core/adapter-loader');
+    const sidecarReady = await ensureGraphifySidecar(projectRoot);
+
+    if (sidecarReady) {
+      try {
+        logger.info('Enhancing graph with Graphify sidecar...');
+        const resolution = parseFloat(options.communityResolution || '1.0');
+        const hierarchical = true;
+
+        const result = await callSidecar('analyzeGraph', {
+          nodes: graph.nodes,
+          edges: graph.edges,
+          resolution,
+          hierarchical,
+        }) as {
+          communities?: {
+            communities: Array<{
+              id: number;
+              nodes: string[];
+              size: number;
+              dominantType: string;
+              godNode?: string;
+            }>;
+            hierarchy?: {
+              levels: number;
+              communities: Array<{
+                id: string;
+                level: number;
+                parentId?: string;
+                nodes: string[];
+                size: number;
+                dominantType: string;
+                godNode?: string;
+              }>;
+              modularity?: number;
+            };
+            modularity?: number;
+            totalCommunities?: number;
+          };
+          hyperedges?: {
+            hyperedges: Array<{
+              id: string;
+              type: string;
+              nodes: string[];
+              weight: number;
+              metadata: {
+                detectedBy: string;
+                detectionMethod: string;
+                confidence: number;
+                commonImport?: string;
+                importLabel?: string;
+                directory?: string;
+                namePrefix?: string;
+                module?: string;
+                internalEdges?: number;
+                sharedExports?: number;
+              };
+            }>;
+            total?: number;
+            coverage?: number;
+          };
+        };
+
+        // Merge Leiden communities if algorithm is leiden
+        if (options.communityAlgo === 'leiden' && result.communities?.communities) {
+          graph.communities = result.communities.communities.map(c => ({
+            id: c.id,
+            nodeCount: c.nodes.length,
+            godNodes: c.godNode ? [c.godNode] : [],
+            topNodes: c.nodes.slice(0, 5),
+            dominantType: c.dominantType,
+          }));
+
+          // Add hierarchical structure if available
+          if (result.communities.hierarchy) {
+            graph.communityHierarchy = {
+              levels: result.communities.hierarchy.levels,
+              communities: result.communities.hierarchy.communities,
+              modularity: result.communities.hierarchy.modularity,
+            };
+          }
+
+          graph.metadata.totalCommunities = result.communities.totalCommunities || graph.communities.length;
+          graph.metadata.communityAlgorithm = 'leiden';
+          graph.metadata.modularity = result.communities.modularity;
+
+          // Update node community assignments
+          for (const node of graph.nodes) {
+            for (const comm of result.communities.communities) {
+              if (comm.nodes.includes(node.id)) {
+                node.community = comm.id;
+                if (comm.godNode === node.id) {
+                  node.isGodNode = true;
+                }
+                break;
+              }
+            }
+          }
+
+          logger.success(`Leiden communities: ${graph.metadata.totalCommunities} communities, modularity: ${graph.metadata.modularity?.toFixed(3) || 'N/A'}`);
+        }
+
+        // Add hyperedges if requested
+        if (options.hyperedges && result.hyperedges?.hyperedges) {
+          graph.hyperedges = result.hyperedges.hyperedges.map(h => ({
+            id: h.id,
+            type: h.type as import('../core/graph-engine').Hyperedge['type'],
+            nodes: h.nodes,
+            weight: h.weight,
+            metadata: {
+              detectedBy: h.metadata.detectedBy,
+              detectionMethod: h.metadata.detectionMethod,
+              confidence: h.metadata.confidence,
+              ...(h.metadata.commonImport && { commonImport: h.metadata.commonImport }),
+              ...(h.metadata.importLabel && { importLabel: h.metadata.importLabel }),
+              ...(h.metadata.directory && { directory: h.metadata.directory }),
+              ...(h.metadata.namePrefix && { namePrefix: h.metadata.namePrefix }),
+              ...(h.metadata.module && { module: h.metadata.module }),
+              ...(h.metadata.internalEdges && { internalEdges: h.metadata.internalEdges }),
+              ...(h.metadata.sharedExports && { sharedExports: h.metadata.sharedExports }),
+            },
+          }));
+
+          graph.metadata.totalHyperedges = result.hyperedges.total || graph.hyperedges.length;
+          logger.success(`Hyperedges detected: ${graph.metadata.totalHyperedges} (${Math.round((result.hyperedges.coverage || 0) * 100)}% coverage)`);
+        }
+      } catch (err) {
+        logger.warn(`Graphify sidecar failed: ${err}. Using native Louvain.`);
+        graph.metadata.communityAlgorithm = 'louvain';
+      }
+    } else {
+      logger.warn('Graphify sidecar not available. Using native Louvain community detection.');
+      logger.info('To enable Leiden + hyperedges: magneto adapter install graphify');
+      graph.metadata.communityAlgorithm = 'louvain';
+    }
+  }
 
   // Write graph.json
   writeJson(path.join(memoryDir, 'graph.json'), graph);
@@ -722,7 +864,7 @@ function writeGraphHtml(memoryDir: string, graph: import('../core/graph-engine')
 
   const template = fs.readFileSync(templatePath, 'utf-8');
   const graphJson = JSON.stringify(graph);
-  const html = template.replace('__GRAPH_JSON__', graphJson);
+  const html = template.replace('__GRAPH_JSON__', () => graphJson);
   const outputPath = path.join(memoryDir, 'graph.html');
   ensureDir(path.dirname(outputPath));
   fs.writeFileSync(outputPath, html, 'utf-8');

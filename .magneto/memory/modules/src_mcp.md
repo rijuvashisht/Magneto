@@ -1,8 +1,8 @@
 # Module: src/mcp
 
 - **Files:** 1
-- **Total lines:** 148
-- **Total size:** 4.4 KB
+- **Total lines:** 201
+- **Total size:** 7.3 KB
 
 ## Exports
 
@@ -21,13 +21,16 @@
 - `./tools/load-context`
 - `./tools/merge-results`
 - `./tools/security-check`
+- `./tools/query-graph`
+- `./tools/token-metrics`
+- `./tools/performance-metrics`
 
 ## Files
 
 ### `server.ts`
 
 - **Path:** `src/mcp/server.ts`
-- **Lines:** 148 | **Size:** 4.4 KB
+- **Lines:** 201 | **Size:** 7.3 KB
 - **Interfaces:** `MCPToolCall`, `MCPToolResult`
 - **Functions:** `handleToolCall`, `startMCPServer`
 - **Exports:** `MCPToolCall`, `MCPToolResult`, `startMCPServer`

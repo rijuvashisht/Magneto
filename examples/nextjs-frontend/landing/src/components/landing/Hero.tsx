@@ -29,7 +29,7 @@ export default function Hero() {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent">
       {/* Content - higher z-index than magnetic field */}
-      <div className="relative z-10 max-w-4xl mx-auto px-6 text-center pt-20">
+      <div className="relative z-10 max-w-4xl mx-auto px-6 text-center pt-20 pb-24">
         {/* Logo */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
@@ -37,7 +37,7 @@ export default function Hero() {
           transition={{ duration: 0.5 }}
           className="mb-8"
         >
-          <div className="mx-auto w-fit flex items-center gap-6 px-10 py-6 rounded-3xl bg-gradient-to-br from-purple-500/20 to-purple-600/10 dark:from-purple-500/20 dark:to-purple-400/5 border border-purple-500/30 dark:border-purple-400/20 backdrop-blur-sm">
+          <div className="mx-auto w-fit flex items-center gap-6 px-10 py-6 rounded-3xl bg-white/90 dark:bg-[#0d1117]/90 border border-purple-400/35 dark:border-purple-400/25 backdrop-blur-md shadow-lg shadow-black/5 dark:shadow-black/30">
             <Zap 
               className="w-20 h-20 md:w-24 md:h-24 text-purple-600 dark:text-purple-400" 
               strokeWidth={1.5}
@@ -55,19 +55,19 @@ export default function Hero() {
           transition={{ delay: 0.1 }}
           className="flex flex-wrap justify-center gap-2 mb-10"
         >
-          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gray-300/50 dark:border-gray-700/50 bg-white/50 dark:bg-black/30 backdrop-blur-md text-sm">
+          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-gray-300/70 dark:border-gray-700/70 bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md text-sm shadow-sm dark:shadow-black/30">
             <Sparkles className="w-4 h-4 text-purple-500" />
-            <span className="text-gray-600 dark:text-gray-400">{getVersionBadgeText()}</span>
+            <span className="text-gray-800 dark:text-gray-200">{getVersionBadgeText()}</span>
           </span>
           <a
             href="https://www.npmjs.com/package/magneto-ai"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emerald-300/50 dark:border-emerald-700/40 bg-emerald-50/60 dark:bg-emerald-500/10 backdrop-blur-md text-sm hover:border-emerald-500/70 transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-emerald-300/70 dark:border-emerald-700/50 bg-emerald-50/95 dark:bg-emerald-500/14 backdrop-blur-md text-sm hover:border-emerald-500/80 transition-colors shadow-sm dark:shadow-black/30"
             aria-label="Magneto monthly downloads on npm"
           >
             <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-gray-700 dark:text-gray-300">
+            <span className="text-gray-800 dark:text-gray-100">
               {downloads !== null ? `${formatDownloads(downloads)} downloads / month` : "Loading downloads…"}
             </span>
           </a>
@@ -78,7 +78,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.6 }}
-          className="relative rounded-3xl bg-white/50 dark:bg-black/30 backdrop-blur-md border border-gray-200/50 dark:border-gray-800/50 px-6 py-10 mb-12"
+          className="relative rounded-3xl bg-white/92 dark:bg-[#0d1117]/92 backdrop-blur-md border border-gray-200/70 dark:border-gray-800/70 shadow-lg shadow-black/5 dark:shadow-black/30 px-6 py-10 mb-12"
         >
           <h1 className="text-5xl md:text-7xl font-bold tracking-tight mb-6">
             <span className="text-gray-900 dark:text-white">AI Reasoning &</span>
@@ -86,7 +86,7 @@ export default function Hero() {
             <span className="text-gray-900 dark:text-white">Agent Control Plane</span>
           </h1>
 
-          <p className="text-lg md:text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-lg md:text-xl text-gray-800 dark:text-gray-200 max-w-2xl mx-auto leading-relaxed">
             Orchestrate multi-agent AI tasks with security guardrails,
             knowledge graphs, and memory persistence.
             Ship features <strong className="text-gray-900 dark:text-white">3–5× faster</strong>.
@@ -109,7 +109,7 @@ export default function Hero() {
           </a>
           <a
             href="/docs"
-            className="flex items-center gap-2 px-8 py-3.5 border-2 border-gray-400/50 dark:border-gray-600/50 hover:border-gray-900 dark:hover:border-white bg-white/40 dark:bg-black/30 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full transition-all duration-200"
+            className="flex items-center gap-2 px-8 py-3.5 border-2 border-gray-300/70 dark:border-gray-600/70 hover:border-gray-900 dark:hover:border-white bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full transition-all duration-200 shadow-sm dark:shadow-black/30"
           >
             <BookOpen className="w-4 h-4" />
             Documentation
@@ -118,7 +118,7 @@ export default function Hero() {
             href="https://github.com/rijuvashisht/Magneto"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2 px-8 py-3.5 border-2 border-gray-400/50 dark:border-gray-600/50 hover:border-gray-900 dark:hover:border-white bg-white/40 dark:bg-black/30 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full transition-all duration-200"
+            className="flex items-center gap-2 px-8 py-3.5 border-2 border-gray-300/70 dark:border-gray-600/70 hover:border-gray-900 dark:hover:border-white bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-sm text-gray-900 dark:text-white font-medium rounded-full transition-all duration-200 shadow-sm dark:shadow-black/30"
           >
             <GitFork className="w-4 h-4" />
             GitHub
@@ -130,16 +130,16 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
-          className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-white/50 dark:bg-black/30 backdrop-blur-md border border-gray-300/50 dark:border-gray-700/50 font-mono text-sm"
+          className="inline-flex items-center gap-3 px-5 py-3 rounded-xl bg-white/92 dark:bg-[#0d1117]/92 backdrop-blur-md border border-gray-300/70 dark:border-gray-700/70 shadow-sm dark:shadow-black/30 font-mono text-sm"
         >
-          <span className="text-gray-400">$</span>
-          <span className="text-purple-600 dark:text-purple-400 font-medium">npm install -g magneto-ai</span>
+          <span className="text-gray-500 dark:text-gray-400">$</span>
+          <span className="text-purple-700 dark:text-purple-300 font-semibold">npm install -g magneto-ai</span>
         </motion.div>
       </div>
 
       {/* Scroll indicator */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-0"
         animate={{ y: [0, 6, 0] }}
         transition={{ duration: 2, repeat: Infinity }}
       >

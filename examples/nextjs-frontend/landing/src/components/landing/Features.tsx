@@ -120,12 +120,12 @@ export default function Features() {
           initial={{ opacity: 0, y: 30 }}
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.6 }}
-          className="relative rounded-3xl bg-white/50 dark:bg-black/30 backdrop-blur-md border border-gray-200/50 dark:border-gray-800/50 px-6 py-10 mb-16 text-center"
+          className="relative rounded-3xl bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md shadow-lg shadow-black/5 dark:shadow-black/30 border border-gray-200/70 dark:border-gray-800/70 px-6 py-10 mb-16 text-center"
         >
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
             Everything You Need
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-2xl mx-auto leading-relaxed">
+          <p className="text-gray-800 dark:text-gray-200 text-lg max-w-2xl mx-auto leading-relaxed">
             A complete AI reasoning framework that lives inside your repo.
           </p>
         </motion.div>
@@ -138,7 +138,7 @@ export default function Features() {
               initial={{ opacity: 0, y: 30 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: i * 0.08, duration: 0.5 }}
-              className="group relative p-6 rounded-2xl border border-gray-300/50 dark:border-gray-700/50 bg-white/40 dark:bg-black/30 backdrop-blur-md hover:border-gray-400 dark:hover:border-gray-500 hover:bg-white/60 dark:hover:bg-black/40 transition-all duration-300"
+              className="group relative p-6 rounded-2xl border border-gray-300/70 dark:border-gray-700/70 bg-white/90 dark:bg-[#0d1117]/90 backdrop-blur-md hover:border-gray-400 dark:hover:border-gray-500 hover:bg-white dark:hover:bg-[#161b22]/95 shadow-md shadow-black/5 dark:shadow-black/40 transition-all duration-300"
             >
               {/* Icon */}
               <div
@@ -159,7 +159,7 @@ export default function Features() {
               </h3>
               
               {/* Description */}
-              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
                 {feature.description}
               </p>
             </motion.div>

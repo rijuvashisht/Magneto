@@ -13,7 +13,7 @@ export default function Footer() {
               <Zap className="w-6 h-6 text-purple-600 dark:text-purple-400" />
               <span className="text-lg font-bold text-gray-900 dark:text-white">Magneto AI</span>
             </div>
-            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed max-w-md">
+            <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed max-w-md">
               AI Reasoning & Agent Control Plane. Orchestrate multi-agent AI tasks
               with security guardrails, knowledge graphs, and memory persistence.
             </p>
@@ -22,7 +22,7 @@ export default function Footer() {
           {/* Links */}
           <div>
             <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Resources</h4>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+            <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
               <li>
                 <a href="https://github.com/rijuvashisht/Magneto#readme" target="_blank" rel="noopener noreferrer" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   Documentation
@@ -43,7 +43,7 @@ export default function Footer() {
 
           <div>
             <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-3">Community</h4>
-            <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+            <ul className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
               <li>
                 <a href="https://github.com/rijuvashisht/Magneto" target="_blank" rel="noopener noreferrer" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   GitHub
@@ -65,7 +65,7 @@ export default function Footer() {
 
         {/* Bottom bar */}
         <div className="pt-8 border-t border-gray-200 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-600 dark:text-gray-400">
+          <p className="text-xs text-gray-700 dark:text-gray-300">
             MIT License — Copyright (c) 2024 Riju Vashisht
           </p>
           <div className="flex items-center gap-4">

@@ -40,19 +40,48 @@ export interface GraphCommunity {
   nodeCount: number;
   godNodes: string[];
   topNodes: string[];
+  dominantType?: string;
+}
+
+export interface Hyperedge {
+  id: string;
+  type: 'import-clique' | 'co-location' | 'export-family' | 'module-cluster' | 'custom';
+  nodes: string[];
+  weight: number;
+  metadata?: Record<string, unknown>;
+}
+
+export interface CommunityHierarchy {
+  levels: number;
+  communities: Array<{
+    id: string;
+    level: number;
+    parentId?: string;
+    nodes: string[];
+    size: number;
+    dominantType: string;
+    godNode?: string;
+    childCommunities?: string[];
+  }>;
+  modularity?: number;
 }
 
 export interface KnowledgeGraph {
   nodes: GraphNode[];
   edges: GraphEdge[];
   communities: GraphCommunity[];
+  hyperedges?: Hyperedge[];
+  communityHierarchy?: CommunityHierarchy;
   metadata: {
     generatedAt: string;
     generator: string;
     totalNodes: number;
     totalEdges: number;
     totalCommunities: number;
+    totalHyperedges?: number;
     godNodes: string[];
+    communityAlgorithm?: 'leiden' | 'louvain' | 'label-propagation';
+    modularity?: number;
   };
 }
 

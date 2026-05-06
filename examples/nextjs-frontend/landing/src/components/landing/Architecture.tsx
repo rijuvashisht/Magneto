@@ -110,7 +110,7 @@ export default function Architecture() {
           <h2 className="text-3xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight">
             Architecture
           </h2>
-          <p className="text-gray-600 dark:text-gray-400 text-lg max-w-xl mx-auto">
+          <p className="text-gray-800 dark:text-gray-200 text-lg max-w-xl mx-auto">
             Six layers, one command. Click any layer to see what&apos;s inside.
           </p>
         </motion.div>
@@ -133,16 +133,23 @@ export default function Architecture() {
                   <div
                     className="rounded-xl border px-5 py-4 transition-all duration-200 cursor-pointer"
                     style={{
-                      borderColor: isOpen ? layer.color : layer.color + "40",
-                      background: isOpen ? layer.color + "12" : "rgba(13,17,23,0.6)",
-                      backdropFilter: "blur(8px)",
+                      borderColor: isOpen ? layer.color : layer.color + "66",
+                      background: isOpen ? layer.color + "22" : "rgba(13,17,23,0.92)",
+                      backdropFilter: "blur(12px)",
+                      boxShadow: isOpen
+                        ? `0 8px 32px ${layer.color}33, 0 2px 8px rgba(0,0,0,0.4)`
+                        : "0 4px 16px rgba(0,0,0,0.3)",
                     }}
                   >
                     <div className="flex items-center gap-4">
                       {/* Icon + name badge */}
                       <div
-                        className="shrink-0 flex items-center gap-2 text-sm font-semibold px-3 py-1.5 rounded-lg min-w-[140px]"
-                        style={{ color: layer.color, background: layer.color + "18" }}
+                        className="shrink-0 flex items-center gap-2 text-sm font-semibold px-3 py-1.5 rounded-lg min-w-[140px] border"
+                        style={{
+                          color: layer.color,
+                          background: layer.color + "26",
+                          borderColor: layer.color + "55",
+                        }}
                       >
                         <span className="text-base">{layer.icon}</span>
                         <span>{layer.name}</span>
@@ -153,13 +160,13 @@ export default function Architecture() {
                         {layer.items.slice(0, 4).map((item) => (
                           <span
                             key={item.label}
-                            className="px-2.5 py-1 rounded-md text-xs border border-gray-700/60 text-gray-400 bg-black/30"
+                            className="px-2.5 py-1 rounded-md text-xs border border-gray-500/50 dark:border-gray-600/70 text-gray-800 dark:text-gray-100 bg-white/80 dark:bg-black/60 font-medium"
                           >
                             {item.label}
                           </span>
                         ))}
                         {layer.items.length > 4 && (
-                          <span className="px-2.5 py-1 rounded-md text-xs text-gray-600">
+                          <span className="px-2.5 py-1 rounded-md text-xs text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-black/40 border border-gray-400/30 dark:border-gray-600/40">
                             +{layer.items.length - 4} more
                           </span>
                         )}
@@ -169,7 +176,7 @@ export default function Architecture() {
                       <motion.span
                         animate={{ rotate: isOpen ? 180 : 0 }}
                         transition={{ duration: 0.2 }}
-                        className="ml-auto shrink-0 text-gray-600"
+                        className="ml-auto shrink-0 text-gray-500 dark:text-gray-300"
                         style={{ color: isOpen ? layer.color : undefined }}
                       >
                         ▾
@@ -193,7 +200,7 @@ export default function Architecture() {
                         className="mx-1 rounded-b-xl border-x border-b px-5 py-5"
                         style={{ borderColor: layer.color + "40", background: layer.color + "08" }}
                       >
-                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 italic">
+                        <p className="text-sm text-gray-700 dark:text-gray-200 mb-4 italic">
                           {layer.description}
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
@@ -203,7 +210,7 @@ export default function Architecture() {
                               initial={{ opacity: 0, y: 8 }}
                               animate={{ opacity: 1, y: 0 }}
                               transition={{ delay: i * 0.04, duration: 0.2 }}
-                              className="flex flex-col px-3 py-2.5 rounded-lg border border-gray-700/40 bg-black/30"
+                              className="flex flex-col px-3 py-2.5 rounded-lg border border-gray-400/40 dark:border-gray-700/50 bg-white/70 dark:bg-black/50"
                             >
                               <span
                                 className="text-sm font-medium"
@@ -211,7 +218,7 @@ export default function Architecture() {
                               >
                                 {item.label}
                               </span>
-                              <span className="text-xs text-gray-500 mt-0.5">{item.note}</span>
+                              <span className="text-xs text-gray-700 dark:text-gray-300 mt-0.5">{item.note}</span>
                             </motion.div>
                           ))}
                         </div>
@@ -234,7 +241,7 @@ export default function Architecture() {
           })}
         </div>
 
-        <p className="text-center text-xs text-[#484f58] mt-6 font-mono">
+        <p className="text-center text-xs text-gray-600 dark:text-gray-400 mt-6 font-mono">
           click any layer to expand · click again to collapse
         </p>
       </div>

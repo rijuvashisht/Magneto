@@ -1,15 +1,18 @@
 # Module: src/mcp/tools
 
-- **Files:** 4
-- **Total lines:** 178
-- **Total size:** 5.5 KB
+- **Files:** 7
+- **Total lines:** 563
+- **Total size:** 17.3 KB
 
 ## Exports
 
 - `handleLoadContext`
 - `handleMergeResults`
+- `handlePerformanceMetrics`
 - `handlePlanTask`
+- `handleQueryGraph`
 - `handleSecurityCheck`
+- `handleTokenMetrics`
 
 ## Dependencies
 
@@ -23,7 +26,11 @@
 - `../../utils/logger`
 - `../../utils/fs`
 - `../../core/merge-results`
+- `../../utils/paths`
+- `../../core/performance-tracker`
 - `../../core/security-engine`
+- `../../core/graph-engine`
+- `../../core/token-tracker`
 
 ## Files
 
@@ -41,6 +48,13 @@
 - **Functions:** `handleMergeResults`
 - **Exports:** `handleMergeResults`
 
+### `performance-metrics.ts`
+
+- **Path:** `src/mcp/tools/performance-metrics.ts`
+- **Lines:** 72 | **Size:** 2.2 KB
+- **Functions:** `handlePerformanceMetrics`, `projectRoot`, `sessionId`, `taskId`
+- **Exports:** `handlePerformanceMetrics`
+
 ### `plan-task.ts`
 
 - **Path:** `src/mcp/tools/plan-task.ts`
@@ -48,9 +62,23 @@
 - **Functions:** `handlePlanTask`, `projectRoot`
 - **Exports:** `handlePlanTask`
 
+### `query-graph.ts`
+
+- **Path:** `src/mcp/tools/query-graph.ts`
+- **Lines:** 218 | **Size:** 6.7 KB
+- **Functions:** `handleQueryGraph`, `query`, `projectRoot`, `graphPath`, `useDFS`, `traverseBFS`, `traverseDFS`, `dfs`, `estimateEdgeTokens`, `generateQuestions`
+- **Exports:** `handleQueryGraph`
+
 ### `security-check.ts`
 
 - **Path:** `src/mcp/tools/security-check.ts`
 - **Lines:** 47 | **Size:** 1.6 KB
 - **Functions:** `handleSecurityCheck`, `projectRoot`
 - **Exports:** `handleSecurityCheck`
+
+### `token-metrics.ts`
+
+- **Path:** `src/mcp/tools/token-metrics.ts`
+- **Lines:** 95 | **Size:** 3.0 KB
+- **Functions:** `handleTokenMetrics`, `projectRoot`, `sessionId`, `taskId`, `runner`
+- **Exports:** `handleTokenMetrics`

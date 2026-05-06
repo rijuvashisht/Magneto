@@ -29,8 +29,10 @@ function getGradientColor(x: number, width: number, opacity: number, isLightMode
   const g = Math.round(g1 + (g2 - g1) * t);
   const b = Math.round(b1 + (b2 - b1) * t);
   
-  // Higher opacity for light mode since background is white
-  const finalOpacity = isLightMode ? opacity * 0.8 : opacity * 0.6;
+  // Light mode at 0.28 reads cleanly on white with the new opaque content cards.
+  // Dark mode needed more punch — pink/purple on near-black requires higher alpha
+  // to be visible without washing out text (cards are now ~92% opaque so they protect copy).
+  const finalOpacity = isLightMode ? opacity * 0.28 : opacity * 0.55;
   
   return `rgba(${r}, ${g}, ${b}, ${finalOpacity})`;
 }

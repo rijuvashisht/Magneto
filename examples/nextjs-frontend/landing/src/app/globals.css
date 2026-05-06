@@ -71,7 +71,7 @@ html.light .bg-clip-text {
   --color-border: var(--border);
   --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-mono-ui: var(--font-mono);
 }
 
 * {
@@ -88,6 +88,21 @@ body {
   background: transparent;
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  font-feature-settings: "ss01", "cv01", "cv02", "cv11";
+}
+
+/* Code, pre, kbd, and any element with .font-mono class
+   ALL get JetBrains Mono with terminal-style features */
+code,
+pre,
+kbd,
+samp,
+.font-mono,
+[class*="font-mono"] {
+  font-family: var(--font-mono-ui), ui-monospace, "SF Mono", "JetBrains Mono",
+    "Fira Code", Menlo, Consolas, monospace !important;
+  font-feature-settings: "calt" 1, "liga" 1, "ss02" 1, "tnum" 1;
+  font-variant-ligatures: contextual;
 }
 
 @keyframes gradient-shift {

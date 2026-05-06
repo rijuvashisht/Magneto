@@ -1,22 +1,22 @@
 # Module: examples/nextjs-frontend/tasks
 
 - **Files:** 3
-- **Total lines:** 85
-- **Total size:** 3.6 KB
+- **Total lines:** 135
+- **Total size:** 4.2 KB
 
 ## Files
 
-### `implement-auth-flow.json`
+### `implement-auth-flow.md`
 
-- **Path:** `examples/nextjs-frontend/tasks/implement-auth-flow.json`
-- **Lines:** 30 | **Size:** 1.2 KB
+- **Path:** `examples/nextjs-frontend/tasks/implement-auth-flow.md`
+- **Lines:** 47 | **Size:** 1.4 KB
 
-### `optimize-bundle-size.json`
+### `optimize-bundle-size.md`
 
-- **Path:** `examples/nextjs-frontend/tasks/optimize-bundle-size.json`
-- **Lines:** 27 | **Size:** 1.1 KB
+- **Path:** `examples/nextjs-frontend/tasks/optimize-bundle-size.md`
+- **Lines:** 43 | **Size:** 1.3 KB
 
-### `review-component-architecture.json`
+### `review-component-architecture.md`
 
-- **Path:** `examples/nextjs-frontend/tasks/review-component-architecture.json`
-- **Lines:** 28 | **Size:** 1.3 KB
+- **Path:** `examples/nextjs-frontend/tasks/review-component-architecture.md`
+- **Lines:** 45 | **Size:** 1.5 KB

@@ -3,12 +3,37 @@ import { SecurityEvaluation, ExecutionMode } from '../core/security-engine';
 
 export type RunnerType = 'openai' | 'copilot-local' | 'copilot-cloud' | 'cascade' | 'antigravity' | 'gemini' | 'ollama';
 
+/**
+ * Pre-loaded, optionally compressed file content the run command may attach
+ * to a runner invocation. When present, runners should embed these files in
+ * the user prompt (replacing the bare filename list).
+ */
+export interface RunnerCompressedFile {
+  filePath: string;
+  content: string;
+  originalChars?: number;
+  compressedChars?: number;
+}
+
+export interface RunnerCompressionStats {
+  inputChars: number;
+  outputChars: number;
+  estimatedTokensSaved: number;
+  level: string;
+}
+
 export interface RunnerInput {
   task: Record<string, unknown>;
   context: ExecutionContext;
   security: SecurityEvaluation;
   mode: string;
   projectRoot: string;
+  /**
+   * Optional pre-compressed file contents from the rank+compress pipeline.
+   * When omitted, runners fall back to listing `context.relevantFiles` paths.
+   */
+  compressedFiles?: RunnerCompressedFile[];
+  compressionStats?: RunnerCompressionStats;
   onProgress?: (progress: {
     percentComplete: number;
     currentStep: string;

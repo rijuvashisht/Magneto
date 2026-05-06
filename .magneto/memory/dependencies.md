@@ -6,42 +6,136 @@
 
 | Package | Used By (files) |
 |---|---|
-| `path` | 20 files |
-| `fs` | 8 files |
+| `path` | 72 files |
+| `fs` | 52 files |
+| `@/components` | 3 files |
+| `vscode` | 7 files |
+| `events` | 7 files |
+| `os` | 7 files |
+| `child_process` | 6 files |
+| `readline` | 6 files |
+| `chalk` | 5 files |
+| `next` | 2 files |
+| `eslint-config-next` | 1 files |
+| `react` | 2 files |
+| `@sinclair/typebox` | 2 files |
+| `util` | 2 files |
+| `crypto` | 2 files |
+| `jsonwebtoken` | 2 files |
+| `eslint` | 1 files |
+| `mdx` | 1 files |
+| `@next/mdx` | 1 files |
+| `lucide-react` | 1 files |
+| `clsx` | 1 files |
+| `tailwind-merge` | 1 files |
+| `openclaw` | 1 files |
+| `node:child_process` | 1 files |
+| `node:fs` | 1 files |
+| `node:path` | 1 files |
+| `axios` | 1 files |
 | `commander` | 1 files |
-| `child_process` | 1 files |
+| `glob` | 1 files |
 | `http` | 1 files |
 | `openai` | 1 files |
-| `chalk` | 1 files |
 
 ## Internal Import Graph
 
 | File | Imports From |
 |---|---|
-| `src/cli.ts` | `./utils/logger`, `./commands/init`, `./commands/refresh`, `./commands/doctor`, `./commands/plan`, `./commands/run`, `./commands/merge`, `./commands/generate`, `./commands/analyze`, `./commands/query`, `../package.json` |
+| `packages/vscode-extension/src/agentPanel.ts` | `./magnetoService`, `./performanceMetrics`, `./performanceGraph` |
+| `packages/vscode-extension/src/extension.ts` | `./agentPanel`, `./magnetoService` |
+| `packages/vscode-extension/src/performanceGraph.ts` | `./performanceMetrics` |
+| `packages/vscode-extension/src/performanceMetrics.ts` | `./magnetoService` |
+| `packages/vscode-extension/src/tokenGraph.ts` | `./tokenMetrics` |
+| `packages/vscode-extension/src/tokenMetrics.ts` | `./magnetoService` |
+| `src/cli.ts` | `./utils/logger`, `./commands/init`, `./commands/refresh`, `./commands/detect`, `./commands/doctor`, `./commands/plan`, `./commands/run`, `./commands/merge`, `./commands/generate`, `./commands/analyze`, `./commands/query`, `./commands/telepathy`, `../package.json` |
+| `src/commands/adapter.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/adapter-loader` |
 | `src/commands/analyze.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/commands/checkpoint.ts` | `../utils/logger`, `../utils/paths` |
+| `src/commands/detect.ts` | `../utils/logger`, `../utils/paths`, `../core/detect-packs` |
 | `src/commands/doctor.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
 | `src/commands/generate.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/context`, `../core/security-engine`, `../utils/task-parser` |
-| `src/commands/init.ts` | `../utils/logger`, `../utils/paths`, `../core/scaffold`, `../core/power-pack-loader`, `../core/adapter-loader` |
+| `src/commands/graph.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/graph-storage` |
+| `src/commands/init.ts` | `../utils/logger`, `../utils/paths`, `../core/scaffold`, `../core/power-pack-loader`, `../core/adapter-loader`, `../core/detect-packs`, `./sdd`, `../core/sdd/detector` |
+| `src/commands/memory-lock.ts` | `../utils/paths`, `../utils/logger` |
+| `src/commands/memory.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
 | `src/commands/merge.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/merge-results` |
 | `src/commands/plan.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/context`, `../core/security-engine`, `../utils/task-parser` |
 | `src/commands/query.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/graph-engine` |
 | `src/commands/refresh.ts` | `../utils/logger`, `../utils/paths`, `../core/scaffold`, `../core/detect-packs`, `../core/power-pack-loader` |
-| `src/commands/run.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/context`, `../core/security-engine`, `../runners/types`, `../utils/task-parser` |
+| `src/commands/run.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/context`, `../core/security-engine`, `../runners/types`, `../utils/task-parser`, `../core/interactive-workflow`, `../core/streaming-runner`, `../utils/progress-renderer`, `../core/token-tracker`, `../core/performance-tracker`, `../core/approval-workflow`, `../utils/fs` |
+| `src/commands/sandbox.ts` | `../core/sandbox-profiles`, `../utils/logger` |
+| `src/commands/sdd.ts` | `../utils/logger`, `../utils/paths`, `../core/sdd/types`, `../core/sdd/framework`, `../core/sdd/detector` |
+| `src/commands/security.ts` | `../core/security-audit`, `../core/dependency-scanner`, `../core/dependency-fixer`, `../core/compliance-engine`, `../core/security-fixer`, `../utils/logger`, `../core/vulnerability-scanner` |
+| `src/commands/task.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/commands/telepathy.ts` | `../utils/logger`, `../utils/paths` |
 | `src/core/adapter-loader.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/core/approval-workflow.ts` | `../utils/logger`, `../utils/fs`, `../utils/paths` |
+| `src/core/checkpoint-manager.ts` | `../utils/fs` |
+| `src/core/compliance-engine.ts` | `./vulnerability-scanner`, `./dependency-scanner`, `../utils/logger` |
+| `src/core/context-boundary.ts` | `./decomposition-engine` |
 | `src/core/context.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/core/dependency-fixer.ts` | `./dependency-scanner`, `../utils/logger` |
+| `src/core/dependency-scanner.ts` | `../utils/logger` |
 | `src/core/detect-packs.ts` | `../utils/fs`, `../utils/logger` |
+| `src/core/graph-builder.ts` | `./knowledge-graph`, `../utils/logger` |
+| `src/core/graph-storage.ts` | `./knowledge-graph`, `../utils/fs` |
+| `src/core/interactive-workflow.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/core/memory-lock.ts` | `../utils/logger` |
+| `src/core/memory-store.ts` | `../utils/fs` |
 | `src/core/merge-results.ts` | `../utils/logger` |
+| `src/core/performance-tracker.ts` | `../utils/logger`, `../utils/fs`, `../utils/paths` |
 | `src/core/power-pack-loader.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/core/prompt/file-ranker.ts` | `../context` |
+| `src/core/prompt/index.ts` | `../context` |
+| `src/core/prompt/runner-prepare.ts` | `../context` |
+| `src/core/sandbox.ts` | `./sandbox-profiles`, `../utils/logger` |
 | `src/core/scaffold.ts` | `../utils/logger`, `../utils/fs` |
+| `src/core/sdd/bmad-adapter.ts` | `./constitution`, `./reconciler` |
+| `src/core/sdd/detector.ts` | `./types`, `./framework` |
+| `src/core/sdd/framework.ts` | `./types`, `./openspec-adapter`, `./speckit-adapter`, `./bmad-adapter` |
+| `src/core/sdd/openspec-adapter.ts` | `./constitution`, `./reconciler` |
+| `src/core/sdd/reconciler.ts` | `./types` |
+| `src/core/sdd/speckit-adapter.ts` | `./constitution`, `./reconciler` |
+| `src/core/security-audit.ts` | `./vulnerability-scanner`, `../utils/logger` |
 | `src/core/security-engine.ts` | `../utils/logger` |
-| `src/mcp/server.ts` | `../utils/logger`, `./tools/plan-task`, `./tools/load-context`, `./tools/merge-results`, `./tools/security-check` |
+| `src/core/security-fixer.ts` | `./vulnerability-scanner`, `../utils/logger` |
+| `src/core/sub-agent-orchestrator.ts` | `./decomposition-engine`, `./memory-store` |
+| `src/core/telepathy.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../runners/types`, `../runners/types` |
+| `src/core/token-tracker.ts` | `../utils/logger`, `../utils/fs`, `../utils/paths` |
+| `src/mcp/server.ts` | `../utils/logger`, `./tools/plan-task`, `./tools/load-context`, `./tools/merge-results`, `./tools/security-check`, `./tools/query-graph`, `./tools/token-metrics`, `./tools/performance-metrics` |
 | `src/mcp/tools/load-context.ts` | `../server`, `../../utils/task-parser`, `../../core/context`, `../../utils/logger` |
 | `src/mcp/tools/merge-results.ts` | `../server`, `../../utils/fs`, `../../core/merge-results`, `../../utils/logger` |
+| `src/mcp/tools/performance-metrics.ts` | `../server`, `../../utils/logger`, `../../utils/fs`, `../../utils/paths`, `../../core/performance-tracker` |
 | `src/mcp/tools/plan-task.ts` | `../server`, `../../utils/task-parser`, `../../core/context`, `../../core/security-engine`, `../../utils/logger` |
+| `src/mcp/tools/query-graph.ts` | `../server`, `../../utils/logger`, `../../utils/fs`, `../../utils/paths`, `../../core/graph-engine` |
 | `src/mcp/tools/security-check.ts` | `../server`, `../../utils/task-parser`, `../../core/context`, `../../core/security-engine`, `../../utils/logger` |
+| `src/mcp/tools/token-metrics.ts` | `../server`, `../../utils/logger`, `../../utils/fs`, `../../utils/paths`, `../../core/token-tracker` |
+| `src/runners/antigravity.ts` | `./types`, `../utils/logger` |
+| `src/runners/cascade.ts` | `./types`, `../utils/logger`, `../core/token-tracker` |
 | `src/runners/copilot-cloud.ts` | `./types`, `../utils/logger` |
 | `src/runners/copilot-local.ts` | `./types`, `../utils/logger` |
-| `src/runners/openai.ts` | `./types`, `../utils/logger` |
-| `src/runners/types.ts` | `../core/context`, `../core/security-engine`, `./openai`, `./copilot-local`, `./copilot-cloud` |
+| `src/runners/gemini.ts` | `./types`, `../utils/logger` |
+| `src/runners/ollama.ts` | `./types`, `../utils/logger`, `../core/token-tracker`, `./prompt-builder` |
+| `src/runners/openai.ts` | `./types`, `../utils/logger`, `../core/token-tracker`, `./prompt-builder` |
+| `src/runners/prompt-builder.ts` | `./types` |
+| `src/runners/types.ts` | `../core/context`, `../core/security-engine`, `./openai`, `./copilot-local`, `./copilot-cloud`, `./cascade`, `./antigravity`, `./gemini`, `./ollama` |
+| `src/utils/progress-renderer.ts` | `../core/streaming-runner` |
 | `src/utils/task-parser.ts` | `../core/context`, `./logger` |
+| `tests/core/aws-pack.test.ts` | `../../src/core/power-pack-loader`, `../../src/core/detect-packs`, `../../src/utils/fs` |
+| `tests/core/compliance-engine.test.ts` | `../../src/core/compliance-engine`, `../../src/core/vulnerability-scanner`, `../../src/core/dependency-scanner` |
+| `tests/core/context.test.ts` | `../../src/core/context`, `../../src/utils/fs` |
+| `tests/core/detect-packs.test.ts` | `../../src/core/detect-packs`, `../../src/utils/fs` |
+| `tests/core/framework-packs.test.ts` | `../../src/core/power-pack-loader`, `../../src/core/detect-packs`, `../../src/utils/fs` |
+| `tests/core/java-pack.test.ts` | `../../src/core/power-pack-loader`, `../../src/core/detect-packs`, `../../src/utils/fs` |
+| `tests/core/merge-results.test.ts` | `../../src/core/merge-results` |
+| `tests/core/prompt-compression.test.ts` | `../../src/core/context`, `../db` |
+| `tests/core/python-pack.test.ts` | `../../src/core/power-pack-loader`, `../../src/core/detect-packs`, `../../src/utils/fs` |
+| `tests/core/runner-prepare.test.ts` | `../../src/core/prompt`, `../../src/core/context` |
+| `tests/core/sandbox-profiles.test.ts` | `../../src/core/sandbox-profiles`, `../../src/core/sandbox` |
+| `tests/core/sdd.test.ts` | `../../src/core/sdd/framework`, `../../src/core/sdd/detector`, `../../src/core/sdd/reconciler` |
+| `tests/core/security-engine.test.ts` | `../../src/core/security-engine` |
+| `tests/core/security-fixer.test.ts` | `../../src/core/security-fixer`, `../../src/core/vulnerability-scanner` |
+| `tests/core/vulnerability-scanner.test.ts` | `../../src/core/vulnerability-scanner` |
+| `tests/runners/ollama.test.ts` | `../../src/runners/ollama`, `../../src/runners/types`, `../../src/runners/types` |
+| `tests/runners/prompt-builder.test.ts` | `../../src/runners/types` |
