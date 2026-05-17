@@ -2,8 +2,9 @@
   "name": "@magneto/paperclip-plugin",
   "version": "0.1.0",
   "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with hierarchical governance",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
+  "type": "module",
+  "main": "dist/worker.js",
+  "types": "dist/worker.d.ts",
   "files": [
     "dist/",
     "paperclip.plugin.json",
@@ -26,12 +27,9 @@
   ],
   "author": "Magneto AI Contributors",
   "license": "MIT",
-  "peerDependencies": {
-    "@paperclip/plugin-sdk": "^0.1.0"
-  },
   "dependencies": {
-    "execa": "^8.0.1",
-    "chalk": "^4.1.2"
+    "@paperclipai/plugin-sdk": "^2026.517.0",
+    "execa": "^8.0.1"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

@@ -2,14 +2,19 @@
   "id": "magneto",
   "name": "Magneto AI Skills",
   "version": "0.1.0",
-  "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with audit log integration",
+  "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with hierarchical governance and audit",
   "author": "Magneto AI Contributors",
   "license": "MIT",
-  "entryPoint": "dist/index.js",
+  "entrypoints": {
+    "worker": "dist/worker.js"
+  },
   "capabilities": [
-    "tools",
-    "events",
-    "activity"
+    "agent.tools.register",
+    "events.subscribe",
+    "events.emit",
+    "activity.log.write",
+    "plugin.state.read",
+    "plugin.state.write"
   ],
   "config": {
     "magnetoPath": {
