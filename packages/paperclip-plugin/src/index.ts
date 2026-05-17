@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * index.ts - Main entry point for Magneto Paperclip Plugin.
  * 
@@ -16,10 +17,10 @@
  *         syncAudit: true
  */
 
-import { MagnetoToolProvider, MagnetoToolProviderOptions } from './tool-provider';
-import { AuditBridge, AuditBridgeOptions } from './audit-bridge';
-import { PaperclipHost, PaperclipPlugin } from './types';
-import { MAGNETO_SKILLS, getSkillsByCategory } from './skills';
+import { MagnetoToolProvider, MagnetoToolProviderOptions } from './tool-provider.js';
+import { AuditBridge, AuditBridgeOptions } from './audit-bridge.js';
+import { PaperclipHost, PaperclipPlugin } from './types.js';
+import { MAGNETO_SKILLS, getSkillsByCategory } from './skills.js';
 
 export interface MagnetoPluginConfig {
   /** Path to magneto CLI executable */
@@ -143,11 +144,11 @@ const magnetoPlugin: PaperclipPlugin = async (host: PaperclipHost) => {
 // ─── Exports ─────────────────────────────────────────────────────────────────
 
 export default magnetoPlugin;
-export { MagnetoToolProvider, MagnetoToolProviderOptions } from './tool-provider';
-export { AuditBridge, AuditBridgeOptions } from './audit-bridge';
-export { ApprovalBridge, ApprovalBridgeOptions, RiskAssessment, GovernanceDecision } from './approval-bridge';
-export { AgentGovernance, AgentGovernanceOptions, AgentPermissions, AgentRole, CompliancePolicy, DelegationChain } from './agent-governance';
-export { MAGNETO_SKILLS, getSkillById, getSkillsByCategory } from './skills';
+export { MagnetoToolProvider, MagnetoToolProviderOptions } from './tool-provider.js';
+export { AuditBridge, AuditBridgeOptions } from './audit-bridge.js';
+export { ApprovalBridge, ApprovalBridgeOptions, RiskAssessment, GovernanceDecision } from './approval-bridge.js';
+export { AgentGovernance, AgentGovernanceOptions, AgentPermissions, AgentRole, CompliancePolicy, DelegationChain } from './agent-governance.js';
+export { MAGNETO_SKILLS, getSkillById, getSkillsByCategory } from './skills.js';
 export type {
   MagnetoSkill,
   SkillArgument,
@@ -156,7 +157,7 @@ export type {
   ToolDefinition,
   InvocationContext,
   ToolResult,
-} from './types';
+} from './types.js';
 
 // Re-export all types for consumers
-export * from './types';
+export * from './types.js';

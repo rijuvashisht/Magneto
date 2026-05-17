@@ -1,5 +1,5 @@
 {
-  "name": "@magneto/paperclip-plugin",
+  "name": "@magneto-ai/paperclip-plugin",
   "version": "0.1.0",
   "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with hierarchical governance",
   "type": "module",

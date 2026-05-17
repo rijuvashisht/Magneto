@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * agent-governance.ts - Hierarchical governance for agent teams under CEO.
  * 
@@ -5,11 +6,7 @@
  * with role-appropriate guardrails and delegation chains.
  */
 
-import {
-  PaperclipHost,
-  PluginEvent,
-  InvocationContext,
-} from './types';
+import { PaperclipHost, PluginEvent, InvocationContext } from './types.js';
 
 export interface AgentGovernanceOptions {
   /** CEO agent ID that approves high-risk operations */

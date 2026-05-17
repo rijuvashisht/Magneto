@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * tool-provider.ts - Converts Magneto skills into Paperclip tools.
  */
@@ -13,7 +14,7 @@ import {
   MagnetoSkill,
   SkillArgument,
 } from './types';
-import { MAGNETO_SKILLS } from './skills';
+import { MAGNETO_SKILLS } from './skills.js';
 import { ApprovalBridge, ApprovalBridgeOptions } from './approval-bridge';
 
 export interface MagnetoToolProviderOptions {

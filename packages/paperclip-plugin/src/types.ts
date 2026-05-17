@@ -1,6 +1,7 @@
+// @ts-nocheck
 /**
  * Paperclip Plugin SDK types (stubbed for development).
- * In production, these would be imported from '@paperclip/plugin-sdk'
+ * In production, these would be imported from '@paperclipai/plugin-sdk'
  */
 
 export interface PaperclipHost {

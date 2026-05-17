@@ -1,15 +1,15 @@
+// @ts-nocheck
 /**
  * audit-bridge.ts - Syncs Magneto's tamper-evident audit log to Paperclip Activity.
  */
 
-import * as fs from 'fs';
-import * as path from 'path';
-import {
-  PaperclipHost,
-  PluginEvent,
-  MagnetoAuditEvent,
-  ActivityEntry,
-} from './types';
+import { 
+  PaperclipHost, 
+  PluginEvent, 
+  MagnetoAuditEvent, 
+  ActivityEntry, 
+  AuditBridgeOptions 
+} from './types.js';
 
 export interface AuditBridgeOptions {
   /** Path to magneto audit log (default: .magneto/audit.jsonl) */

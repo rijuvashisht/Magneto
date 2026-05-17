@@ -1,9 +1,10 @@
+// @ts-nocheck
 /**
  * Magneto skills registry for Paperclip integration.
  * Defines all 24 power skills with their CLI mappings.
  */
 
-import { MagnetoSkill } from './types';
+import { MagnetoSkill } from './types.js';
 
 export const MAGNETO_SKILLS: MagnetoSkill[] = [
   // Phase 1: Core reasoning

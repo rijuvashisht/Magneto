@@ -38,7 +38,8 @@ const plugin = definePlugin({
         },
         required: ["prompt"]
       }
-    }, async (params: { prompt: string; sprint?: string }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { prompt: string; sprint?: string };
       const { execa } = await import('execa');
       const args = ['think', '--prompt', params.prompt];
       if (params.sprint) args.push('--sprint', params.sprint);
@@ -59,7 +60,8 @@ const plugin = definePlugin({
           sprint: { type: "string", description: "Sprint ID" }
         }
       }
-    }, async (params: { diff?: string; base?: string; sprint?: string }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { diff?: string; base?: string; sprint?: string };
       const { execa } = await import('execa');
       const args = ['review'];
       if (params.diff) args.push('--diff', params.diff);
@@ -82,7 +84,8 @@ const plugin = definePlugin({
           skipTests: { type: "boolean", description: "Skip running tests" }
         }
       }
-    }, async (params: { sprint?: string; draft?: boolean; skipTests?: boolean }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { sprint?: string; draft?: boolean; skipTests?: boolean };
       const { execa } = await import('execa');
       const args = ['ship'];
       if (params.sprint) args.push('--sprint', params.sprint);
@@ -105,7 +108,8 @@ const plugin = definePlugin({
           sprint: { type: "string", description: "Filter by sprint" }
         }
       }
-    }, async (params: { tail?: number; verify?: boolean; sprint?: string }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { tail?: number; verify?: boolean; sprint?: string };
       const { execa } = await import('execa');
       const args = ['audit'];
       if (params.tail) args.push('--tail', String(params.tail));
@@ -128,7 +132,8 @@ const plugin = definePlugin({
         },
         required: ["paths"]
       }
-    }, async (params: { paths: string[]; off?: boolean }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { paths: string[]; off?: boolean };
       const { execa } = await import('execa');
       const args = ['guard', ...params.paths];
       if (params.off) args.push('--off');
@@ -148,7 +153,8 @@ const plugin = definePlugin({
           sprint: { type: "string", description: "Sprint ID" }
         }
       }
-    }, async (params: { coverage?: boolean; sprint?: string }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { coverage?: boolean; sprint?: string };
       const { execa } = await import('execa');
       const args = ['trace'];
       if (params.coverage) args.push('--coverage');
@@ -170,7 +176,8 @@ const plugin = definePlugin({
           sprint: { type: "string", description: "Sprint ID" }
         }
       }
-    }, async (params: { diff?: string; code?: string; sprint?: string }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { diff?: string; code?: string; sprint?: string };
       const { execa } = await import('execa');
       const args = ['codex', 'review'];
       if (params.diff) args.push('--diff', params.diff);
@@ -193,7 +200,8 @@ const plugin = definePlugin({
           strict: { type: "boolean", description: "Exit 1 if checks fail" }
         }
       }
-    }, async (params: { plan?: string; sprint?: string; strict?: boolean }) => {
+    }, async (rawParams: unknown) => {
+      const params = rawParams as { plan?: string; sprint?: string; strict?: boolean };
       const { execa } = await import('execa');
       const args = ['plan-ceo-review'];
       if (params.plan) args.push('--plan', params.plan);
@@ -239,7 +247,7 @@ const plugin = definePlugin({
           await execa(config.magnetoPath, ['audit', '--tail', '1', '--json'], { cwd: process.cwd() });
           ctx.logger.debug("[Magneto] Audit sync check");
         } catch (err) {
-          ctx.logger.error("[Magneto] Audit sync failed", err);
+          ctx.logger.error("[Magneto] Audit sync failed: " + (err as Error).message);
         }
       }, config.auditSyncIntervalMs);
 
