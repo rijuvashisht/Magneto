@@ -58,6 +58,7 @@
     "winston": "^3.13.0"
   },
   "devDependencies": {
+    "@types/better-sqlite3": "^7.6.13",
     "@types/jest": "^29.5.12",
     "@types/node": "^20.14.0",
     "@types/uuid": "^10.0.0",
@@ -79,5 +80,9 @@
     "CHANGELOG.md",
     "BREAKING_CHANGES.md",
     "LICENSE"
-  ]
+  ],
+  "optionalDependencies": {
+    "better-sqlite3": "^12.10.0",
+    "playwright": "^1.60.0"
+  }
 }

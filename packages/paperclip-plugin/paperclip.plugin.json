@@ -1,0 +1,71 @@
+{
+  "id": "magneto",
+  "name": "Magneto AI Skills",
+  "version": "0.1.0",
+  "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with audit log integration",
+  "author": "Magneto AI Contributors",
+  "license": "MIT",
+  "entryPoint": "dist/index.js",
+  "capabilities": [
+    "tools",
+    "events",
+    "activity"
+  ],
+  "config": {
+    "magnetoPath": {
+      "type": "string",
+      "description": "Path to magneto CLI executable",
+      "default": "magneto"
+    },
+    "defaultSprintId": {
+      "type": "string",
+      "description": "Default sprint ID for artifact storage"
+    },
+    "syncAudit": {
+      "type": "boolean",
+      "description": "Enable audit log sync to Paperclip Activity",
+      "default": true
+    },
+    "auditSyncIntervalMs": {
+      "type": "number",
+      "description": "Audit sync interval in milliseconds",
+      "default": 30000
+    },
+    "companyId": {
+      "type": "string",
+      "description": "Company ID for audit entries"
+    },
+    "skillFilter": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Only register specific skill IDs (default: all)"
+    },
+    "verbose": {
+      "type": "boolean",
+      "description": "Enable verbose logging",
+      "default": false
+    }
+  },
+  "tools": {
+    "magneto.think": {
+      "name": "Structured Thinking",
+      "description": "Break down complex problems into structured reasoning steps"
+    },
+    "magneto.plan": {
+      "name": "Strategic Planning",
+      "description": "Create implementation plans with dependencies and milestones"
+    },
+    "magneto.review": {
+      "name": "Graph-Aware Code Review",
+      "description": "Code review grounded in trace graph and patterns"
+    },
+    "magneto.ship": {
+      "name": "Release Engineer",
+      "description": "Sync, test, and prepare release with trace links"
+    },
+    "magneto.audit": {
+      "name": "Audit Log",
+      "description": "Read and verify tamper-evident audit log"
+    }
+  }
+}

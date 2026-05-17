@@ -10,6 +10,7 @@ import { loadAdapters } from '../core/adapter-loader';
 import { detectPacksDetailed, DetectedPack } from '../core/detect-packs';
 import { sddInitCommand } from './sdd';
 import { detectFrameworks } from '../core/sdd/detector';
+import { getGstackSuggestion, HostContext } from '../core/skill-hosts';
 
 export interface InitOptions {
   with?: string[];
@@ -104,6 +105,15 @@ export async function initCommand(options: InitOptions): Promise<void> {
   logger.success('Magneto AI initialized successfully!');
   logger.info(`Project root: ${projectRoot}`);
   logger.info('Run "magneto doctor" to validate your setup.');
+
+  // Suggest gstack for Claude Code users
+  const ctx: HostContext = { projectRoot };
+  const gstackSuggestion = getGstackSuggestion(ctx);
+  if (gstackSuggestion.shouldSuggest) {
+    console.log();
+    console.log(chalk.bold.yellow('💡 Tip: Enhance Claude Code with gstack'));
+    console.log(chalk.dim(gstackSuggestion.message));
+  }
 }
 
 async function addLicenseFile(projectRoot: string): Promise<void> {

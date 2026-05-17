@@ -1,0 +1,51 @@
+{
+  "name": "@magneto/paperclip-plugin",
+  "version": "0.1.0",
+  "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with hierarchical governance",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist/",
+    "paperclip.plugin.json",
+    "skill.md",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "watch": "tsc --watch",
+    "test": "jest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "paperclip",
+    "paperclip-plugin",
+    "magneto",
+    "ai",
+    "agents",
+    "skills"
+  ],
+  "author": "Magneto AI Contributors",
+  "license": "MIT",
+  "peerDependencies": {
+    "@paperclip/plugin-sdk": "^0.1.0"
+  },
+  "dependencies": {
+    "execa": "^8.0.1",
+    "chalk": "^4.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.3.0"
+  },
+  "paperclipPlugin": {
+    "id": "magneto",
+    "name": "Magneto AI Skills",
+    "version": "0.1.0",
+    "entryPoint": "dist/index.js",
+    "capabilities": [
+      "tools",
+      "events",
+      "activity"
+    ]
+  }
+}

@@ -1,8 +1,8 @@
 # Module: src/core
 
-- **Files:** 31
-- **Total lines:** 12,293
-- **Total size:** 373.1 KB
+- **Files:** 37
+- **Total lines:** 15,279
+- **Total size:** 454.5 KB
 
 ## Exports
 
@@ -10,13 +10,72 @@
 - `GraphifyAdapter`
 - `loadAdapters`
 - `loadGraphifyData`
+- `ensureGraphifySidecar`
+- `callSidecar`
+- `stopGraphifySidecar`
+- `AgentAdapter`
+- `CopilotAdapter`
+- `ClaudeCodeAdapter`
+- `WindsurfAdapter`
+- `GenericOpenAIAdapter`
+- `getAdapterForEnvironment`
+- `ADAPTERS`
+- `WorktreeConfig`
+- `WorktreeManager`
+- `CacheEntry`
+- `ResearchCache`
+- `Checkpoint`
+- `CheckpointManager`
+- `CostOptimization`
+- `CostOptimizer`
+- `HookContext`
+- `HookType`
+- `HookManager`
+- `createWorktreeManager`
+- `createResearchCache`
+- `createCheckpointManager`
+- `createCostOptimizer`
+- `createHookManager`
+- `AgentRuntime`
+- `TeamManager`
+- `createAgentRuntime`
+- `createTeamManager`
+- `SmartModelSelection`
+- `smartModelSelection`
+- `checkBudgetWarnings`
+- `AgentTemplate`
+- `TemplateMetadata`
+- `TemplateManager`
+- `createTemplateManager`
+- `getTemplateManager`
+- `AgentType`
+- `ExecutionMode`
+- `CostTier`
+- `AgentStatus`
+- `ModelConfig`
+- `DEFAULT_MODELS`
+- `DEFAULT_MODEL_SELECTION`
+- `DEFAULT_EXECUTION_MODE`
+- `AgentConfig`
+- `AgentProcess`
+- `AgentSkill`
+- `BUILT_IN_SKILLS`
+- `Task`
+- `AgentTeam`
+- `AgentMessage`
+- `CostTracker`
+- `getDefaultModel`
+- `getDefaultExecutionMode`
+- `getModelConfig`
+- `calculateCost`
+- `getSkill`
+- `getSkillsByCategory`
+- `formatCost`
 - `ApprovalStep`
 - `ApprovalDecision`
 - `ApprovalSession`
 - `ApprovalWorkflow`
-- `Checkpoint`
 - `AutoCheckpointConfig`
-- `CheckpointManager`
 - `getGlobalCheckpointManager`
 - `initGlobalCheckpointManager`
 - `setGlobalCheckpointManager`
@@ -78,6 +137,8 @@
 - `GraphNode`
 - `GraphEdge`
 - `GraphCommunity`
+- `Hyperedge`
+- `CommunityHierarchy`
 - `KnowledgeGraph`
 - `FileInfo`
 - `ModuleSummary`
@@ -97,6 +158,8 @@
 - `InteractiveWorkflow`
 - `NodeType`
 - `EdgeType`
+- `HyperedgeType`
+- `HierarchicalCommunity`
 - `GraphQuery`
 - `GraphStats`
 - `GraphDelta`
@@ -108,6 +171,14 @@
 - `calculateStats`
 - `detectCommunities`
 - `calculateMetrics`
+- `LLMPlatform`
+- `LLMEnvironment`
+- `detectLLMEnvironment`
+- `supportsTool`
+- `supportsAgents`
+- `getRecommendedMaxAgents`
+- `getAgentConfigPath`
+- `formatEnvironment`
 - `LockMode`
 - `LockedFileEntry`
 - `MemoryLockManifest`
@@ -186,7 +257,6 @@
 - `saveReport`
 - `SecurityRisk`
 - `TelepathyLevel`
-- `ExecutionMode`
 - `SecurityEvaluation`
 - `SecurityConfig`
 - `evaluateSecurity`
@@ -237,18 +307,20 @@
 ### External
 - `fs`
 - `path`
+- `child_process`
 - `readline`
+- `crypto`
 - `events`
 - `util`
-- `crypto`
 - `os`
-- `child_process`
 - `glob`
 
 ### Internal
 - `../utils/logger`
 - `../utils/paths`
 - `../utils/fs`
+- `./agent-types`
+- `./llm-environment`
 - `./vulnerability-scanner`
 - `./dependency-scanner`
 - `./decomposition-engine`
@@ -262,10 +334,56 @@
 ### `adapter-loader.ts`
 
 - **Path:** `src/core/adapter-loader.ts`
-- **Lines:** 231 | **Size:** 8.2 KB
-- **Interfaces:** `Adapter`, `GraphifyAdapter`
-- **Functions:** `loadAdapters`, `wireOpenClawAdapter`, `wireClaudeAdapter`, `wireAntigravityAdapter`, `wireManusAdapter`, `loadGraphifyData`, `mapGraphToMemory`, `updateConfigWithAdapter`, `adapters`
-- **Exports:** `Adapter`, `GraphifyAdapter`, `loadAdapters`, `loadGraphifyData`
+- **Lines:** 456 | **Size:** 14.3 KB
+- **Interfaces:** `Adapter`, `GraphifyAdapter`, `SidecarRequest`, `SidecarResponse`
+- **Functions:** `loadAdapters`, `wireOpenClawAdapter`, `wireClaudeAdapter`, `wireAntigravityAdapter`, `wireManusAdapter`, `loadGraphifyData`, `mapGraphToMemory`, `updateConfigWithAdapter`, `adapters`, `wireGraphifyAdapter`, `detectPython`, `installPythonDeps`, `ensureGraphifySidecar`, `callSidecar`, `stopGraphifySidecar`
+- **Exports:** `Adapter`, `GraphifyAdapter`, `loadAdapters`, `loadGraphifyData`, `ensureGraphifySidecar`, `callSidecar`, `stopGraphifySidecar`
+
+### `agent-adapters.ts`
+
+- **Path:** `src/core/agent-adapters.ts`
+- **Lines:** 280 | **Size:** 8.0 KB
+- **Classes:** `CopilotAdapter`, `ClaudeCodeAdapter`, `WindsurfAdapter`, `GenericOpenAIAdapter`
+- **Interfaces:** `AgentAdapter`
+- **Functions:** `getAdapterForEnvironment`
+- **Exports:** `AgentAdapter`, `CopilotAdapter`, `ClaudeCodeAdapter`, `WindsurfAdapter`, `GenericOpenAIAdapter`, `getAdapterForEnvironment`, `ADAPTERS`
+
+### `agent-advanced.ts`
+
+- **Path:** `src/core/agent-advanced.ts`
+- **Lines:** 532 | **Size:** 13.9 KB
+- **Classes:** `WorktreeManager`, `ResearchCache`, `CheckpointManager`, `CostOptimizer`, `HookManager`
+- **Interfaces:** `WorktreeConfig`, `CacheEntry`, `Checkpoint`, `CostOptimization`, `HookContext`
+- **Types:** `HookType`
+- **Functions:** `copyRecursive`, `createWorktreeManager`, `createResearchCache`, `createCheckpointManager`, `createCostOptimizer`, `createHookManager`
+- **Exports:** `WorktreeConfig`, `WorktreeManager`, `CacheEntry`, `ResearchCache`, `Checkpoint`, `CheckpointManager`, `CostOptimization`, `CostOptimizer`, `HookContext`, `HookType`, `HookManager`, `createWorktreeManager`, `createResearchCache`, `createCheckpointManager`, `createCostOptimizer`, `createHookManager`
+
+### `agent-runtime.ts`
+
+- **Path:** `src/core/agent-runtime.ts`
+- **Lines:** 667 | **Size:** 19.0 KB
+- **Classes:** `FileBasedAgentRuntime`, `TeamManager`
+- **Interfaces:** `AgentRuntime`, `SmartModelSelection`
+- **Functions:** `createAgentRuntime`, `createTeamManager`, `smartModelSelection`, `checkBudgetWarnings`, `generateId`, `formatCost`
+- **Exports:** `AgentRuntime`, `TeamManager`, `createAgentRuntime`, `createTeamManager`, `SmartModelSelection`, `smartModelSelection`, `checkBudgetWarnings`
+
+### `agent-templates.ts`
+
+- **Path:** `src/core/agent-templates.ts`
+- **Lines:** 267 | **Size:** 7.8 KB
+- **Classes:** `TemplateManager`
+- **Interfaces:** `AgentTemplate`, `TemplateMetadata`
+- **Functions:** `createTemplateManager`, `getTemplateManager`
+- **Exports:** `AgentTemplate`, `TemplateMetadata`, `TemplateManager`, `createTemplateManager`, `getTemplateManager`
+
+### `agent-types.ts`
+
+- **Path:** `src/core/agent-types.ts`
+- **Lines:** 598 | **Size:** 15.3 KB
+- **Interfaces:** `ModelConfig`, `AgentConfig`, `AgentProcess`, `AgentSkill`, `Task`, `AgentTeam`, `AgentMessage`, `CostTracker`
+- **Types:** `AgentType`, `ExecutionMode`, `CostTier`, `AgentStatus`
+- **Functions:** `getDefaultModel`, `getDefaultExecutionMode`, `getModelConfig`, `calculateCost`, `inputCost`, `outputCost`, `getSkill`, `getSkillsByCategory`, `formatCost`
+- **Exports:** `AgentType`, `ExecutionMode`, `CostTier`, `AgentStatus`, `ModelConfig`, `DEFAULT_MODELS`, `DEFAULT_MODEL_SELECTION`, `DEFAULT_EXECUTION_MODE`, `AgentConfig`, `AgentProcess`, `AgentSkill`, `BUILT_IN_SKILLS`, `Task`, `AgentTeam`, `AgentMessage`, `CostTracker`, `getDefaultModel`, `getDefaultExecutionMode`, `getModelConfig`, `calculateCost`, `getSkill`, `getSkillsByCategory`, `formatCost`
 
 ### `approval-workflow.ts`
 
@@ -357,10 +475,10 @@
 ### `graph-engine.ts`
 
 - **Path:** `src/core/graph-engine.ts`
-- **Lines:** 629 | **Size:** 17.9 KB
-- **Interfaces:** `GraphNode`, `GraphEdge`, `GraphCommunity`, `KnowledgeGraph`, `FileInfo`, `ModuleSummary`
+- **Lines:** 658 | **Size:** 18.6 KB
+- **Interfaces:** `GraphNode`, `GraphEdge`, `GraphCommunity`, `Hyperedge`, `CommunityHierarchy`, `KnowledgeGraph`, `FileInfo`, `ModuleSummary`
 - **Functions:** `buildKnowledgeGraph`, `addNode`, `addEdge`, `louvainCommunities`, `resolveImportTarget`, `segments`, `baseName`, `nameSimilarity`, `generateGraphReport`
-- **Exports:** `GraphNode`, `GraphEdge`, `GraphCommunity`, `KnowledgeGraph`, `FileInfo`, `ModuleSummary`, `buildKnowledgeGraph`, `generateGraphReport`
+- **Exports:** `GraphNode`, `GraphEdge`, `GraphCommunity`, `Hyperedge`, `CommunityHierarchy`, `KnowledgeGraph`, `FileInfo`, `ModuleSummary`, `buildKnowledgeGraph`, `generateGraphReport`
 
 ### `graph-storage.ts`
 
@@ -381,11 +499,20 @@
 ### `knowledge-graph.ts`
 
 - **Path:** `src/core/knowledge-graph.ts`
-- **Lines:** 510 | **Size:** 12.8 KB
-- **Interfaces:** `GraphNode`, `GraphEdge`, `KnowledgeGraph`, `GraphQuery`, `GraphStats`, `GraphDelta`
-- **Types:** `NodeType`, `EdgeType`
+- **Lines:** 558 | **Size:** 13.8 KB
+- **Interfaces:** `GraphNode`, `GraphEdge`, `Hyperedge`, `HierarchicalCommunity`, `CommunityHierarchy`, `KnowledgeGraph`, `GraphQuery`, `GraphStats`, `GraphDelta`
+- **Types:** `NodeType`, `EdgeType`, `HyperedgeType`
 - **Functions:** `createNode`, `createEdge`, `queryGraph`, `findNeighborhood`, `findPath`, `calculateStats`, `detectCommunities`, `calculateMetrics`
-- **Exports:** `NodeType`, `EdgeType`, `GraphNode`, `GraphEdge`, `KnowledgeGraph`, `GraphQuery`, `GraphStats`, `GraphDelta`, `createNode`, `createEdge`, `queryGraph`, `findNeighborhood`, `findPath`, `calculateStats`, `detectCommunities`, `calculateMetrics`
+- **Exports:** `NodeType`, `EdgeType`, `HyperedgeType`, `GraphNode`, `GraphEdge`, `Hyperedge`, `HierarchicalCommunity`, `CommunityHierarchy`, `KnowledgeGraph`, `GraphQuery`, `GraphStats`, `GraphDelta`, `createNode`, `createEdge`, `queryGraph`, `findNeighborhood`, `findPath`, `calculateStats`, `detectCommunities`, `calculateMetrics`
+
+### `llm-environment.ts`
+
+- **Path:** `src/core/llm-environment.ts`
+- **Lines:** 340 | **Size:** 9.6 KB
+- **Interfaces:** `LLMEnvironment`
+- **Types:** `LLMPlatform`
+- **Functions:** `detectLLMEnvironment`, `detectVSCodeCopilot`, `detectCursor`, `detectWindsurf`, `detectClaudeCode`, `detectManus`, `detectGenericOpenAI`, `createEnvironment`, `getAvailableModels`, `supportsTool`, `supportsAgents`, `getRecommendedMaxAgents`, `getAgentConfigPath`, `formatEnvironment`
+- **Exports:** `LLMPlatform`, `LLMEnvironment`, `detectLLMEnvironment`, `supportsTool`, `supportsAgents`, `getRecommendedMaxAgents`, `getAgentConfigPath`, `formatEnvironment`
 
 ### `memory-lock.ts`
 

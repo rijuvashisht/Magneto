@@ -1,8 +1,8 @@
 # Module: src
 
 - **Files:** 2
-- **Total lines:** 1,031
-- **Total size:** 37.7 KB
+- **Total lines:** 1,158
+- **Total size:** 42.8 KB
 
 ## Dependencies
 
@@ -23,13 +23,14 @@
 - `./commands/query`
 - `./commands/telepathy`
 - `../package.json`
+- `./core/agent-types`
 
 ## Files
 
 ### `cli.ts`
 
 - **Path:** `src/cli.ts`
-- **Lines:** 975 | **Size:** 35.8 KB
+- **Lines:** 1102 | **Size:** 40.9 KB
 
 ### `index.ts`
 

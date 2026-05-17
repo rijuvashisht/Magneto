@@ -1,15 +1,15 @@
 # Module: src/templates/power-packs/adapters/graphify
 
 - **Files:** 2
-- **Total lines:** 48
-- **Total size:** 1.6 KB
+- **Total lines:** 75
+- **Total size:** 2.4 KB
 
 ## Files
 
 ### `adapter.json`
 
 - **Path:** `src/templates/power-packs/adapters/graphify/adapter.json`
-- **Lines:** 20 | **Size:** 523 B
+- **Lines:** 47 | **Size:** 1.3 KB
 
 ### `rules.md`
 

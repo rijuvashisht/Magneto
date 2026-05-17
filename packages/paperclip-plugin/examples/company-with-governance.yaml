@@ -1,0 +1,497 @@
+# Full Paperclip company configuration with hierarchical Magneto governance.
+# Demonstrates how CEO agents govern sub-agents (backend, frontend, tester, etc.)
+
+id: acme-corp-full-governance
+name: "ACME Corp (Full Magneto Governance)"
+description: "Enterprise governance with CEO → Architect → Team Agent hierarchy"
+
+# ─── Magneto Plugin Configuration ─────────────────────────────────────────────
+plugins:
+  - name: '@magneto/paperclip-plugin'
+    config:
+      magnetoPath: 'magneto'
+      syncAudit: true
+      governance:
+        autoApproveLowRisk: true
+        requireApprovalForRisk: medium
+        ceoAgentId: 'ceo-agent'
+        enableSubAgentGovernance: true
+        maxDelegationDepth: 3
+
+# ─── Governance Policies ──────────────────────────────────────────────────────
+governance:
+  policies:
+    # Magneto risk-based governance
+    - name: "Magneto Risk Assessment"
+      when: "before:tool.magneto.*"
+      check:
+        type: risk_level
+        auto_approve: ['magneto.audit', 'magneto.retro', 'magneto.trace', 'magneto.drift']
+        require_approval: ['magneto.ship', 'magneto.guard']
+        block_critical: ['magneto.unfreeze', 'magneto.land-and-deploy']
+
+    # SOC2: Separation of duties
+    - name: "SOC2 Separation of Duties"
+      when: "before:tool.magneto.ship"
+      check:
+        type: agent_role
+        blocked_roles: ['backend', 'frontend', 'orchestrator']
+        allowed_roles: ['devops', 'security', 'ceo']
+      on_failure:
+        action: escalate
+        to: ['security-agent', 'ceo-agent']
+
+    # Security review required before shipping
+    - name: "Security Review Gate"
+      when: "before:tool.magneto.ship"
+      check:
+        type: audit_entry_exists
+        entry_type: 'security.review.completed'
+        within_hours: 24
+      on_failure:
+        action: block
+        message: "Security review required before shipping"
+
+  approval_flows:
+    # Plan review gates
+    - name: "Strategic Plan Review"
+      when: "issue.labeled:strategic-review"
+      stages:
+        - name: "CEO Business Review"
+          tool: magneto.plan-ceo-review
+          approvers: ["ceo@acme.com"]
+        - name: "Architecture Review"
+          tool: magneto.plan-design-review
+          approvers: ["cto@acme.com", "architect@acme.com"]
+        - name: "Engineering Review"
+          tool: magneto.plan-eng-review
+          approvers: ["lead-dev@acme.com"]
+
+# ─── Agent Hierarchy with Magneto Governance ──────────────────────────────────
+#
+# Org Chart:
+#   CEO Agent (ceo-agent)
+#   └── Architect Agent (architect-agent)
+#       ├── Backend Team (backend-agent)
+#       ├── Frontend Team (frontend-agent)
+#       └── Tester Agent (tester-agent)
+#   
+#   Security Agent (security-agent) [cross-cutting]
+#   DevOps Agent (devops-agent) [cross-cutting]
+
+agents:
+  # ═══════════════════════════════════════════════════════════════════════════
+  # CEO AGENT - Top of governance hierarchy
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: ceo-agent
+    name: "CEO Agent"
+    description: "Strategic decision maker with full governance authority"
+    role: ceo
+    adapt: cli
+    model: gpt-4o
+    
+    # CEO can approve for all agents and has unlimited budget
+    permissions:
+      - governance.read
+      - governance.approve
+      - governance.delegate
+      - governance.compliance
+    
+    tools:
+      - magneto.plan-ceo-review
+      - magneto.plan-design-review
+      - magneto.plan-eng-review
+      - magneto.guard
+      - magneto.ship
+      - magneto.audit
+      - magneto.retro
+      - magneto.learn
+    
+    governance:
+      role: ceo
+      can_approve_for: ['architect-agent', 'devops-agent', 'security-agent', 'backend-agent', 'frontend-agent', 'tester-agent']
+      spending_limit: 10000  # Monthly token budget
+      risk_tolerance: high
+      blocked_skills: []  # CEO can do anything
+      required_skills: []  # But high-risk ones still log to audit
+    
+    heartbeat:
+      triggers:
+        # Strategic releases require CEO approval
+        - on: issue.labeled
+          condition: "label == 'ready-for-release'"
+          actions:
+            # 1. Freeze critical paths
+            - type: invoke
+              tool: magneto.guard
+              args:
+                paths: ['src/payments', 'src/auth', 'src/secrets', 'infra/production']
+            
+            # 2. CEO business review
+            - type: invoke
+              tool: magneto.plan-ceo-review
+              args:
+                sprint: '{{issue.sprintId}}'
+                strict: true
+              output: ceoReview
+            
+            # 3. Request human CEO approval
+            - type: condition
+              if: "ceoReview.success"
+              then:
+                - type: request_approval
+                  from: ["ceo@acme.com"]
+                  reason: "Strategic release ready - awaiting CEO final approval"
+                
+                # 4. Delegate shipping to DevOps agent
+                - type: delegate
+                  to: devops-agent
+                  scope: ['magneto.ship']
+                  limits:
+                    max_spending: 1000
+                    max_risk: high
+                
+                # 5. Verify audit chain
+                - type: invoke
+                  tool: magneto.audit
+                  args:
+                    verify: true
+            
+            # 6. Generate sprint retro
+            - type: invoke
+              tool: magneto.retro
+              args:
+                sprint: '{{issue.sprintId}}'
+                output: 'retro-{{issue.sprintId}}.md'
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # ARCHITECT AGENT - Technical authority, can approve for dev teams
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: architect-agent
+    name: "Architect Agent"
+    description: "Technical design and architecture governance"
+    role: architect
+    adapt: cli
+    model: gpt-4o
+    
+    permissions:
+      - governance.read
+      - governance.approve  # Can approve for backend/frontend/tester
+    
+    tools:
+      - magneto.plan-design-review
+      - magneto.review
+      - magneto.trace
+      - magneto.drift
+      - magneto.think
+      - magneto.plan
+    
+    governance:
+      role: architect
+      can_approve_for: ['backend-agent', 'frontend-agent', 'tester-agent']
+      spending_limit: 5000
+      risk_tolerance: medium
+      blocked_skills: ['magneto.ship', 'magneto.land-and-deploy', 'magneto.plan-ceo-review']
+      required_skills: ['magneto.review']  # Must review before certain operations
+    
+    heartbeat:
+      triggers:
+        # Review design decisions
+        - on: issue.labeled
+          condition: "label == 'needs-architecture-review'"
+          actions:
+            - type: invoke
+              tool: magneto.plan-design-review
+              args:
+                sprint: '{{issue.sprintId}}'
+                strict: true
+              output: designReview
+            
+            # If design passes, delegate implementation
+            - type: condition
+              if: "designReview.success"
+              then:
+                - type: delegate
+                  to: backend-agent
+                  scope: ['magneto.plan', 'magneto.think', 'magneto.trace']
+                  limits:
+                    max_spending: 2000
+                    max_risk: medium
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # BACKEND AGENT - Implements API/services, governed by architect
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: backend-agent
+    name: "Backend Agent"
+    description: "Backend implementation with governance from architect"
+    role: backend
+    adapt: cli
+    model: gpt-4o
+    
+    permissions:
+      - governance.read
+    
+    tools:
+      - magneto.think
+      - magneto.plan
+      - magneto.review
+      - magneto.trace
+      - magneto.learn
+    
+    governance:
+      role: backend
+      can_approve_for: []  # Cannot approve for others
+      spending_limit: 2000
+      risk_tolerance: medium
+      blocked_skills: 
+        - 'magneto.ship'              # SOC2: Devs can't ship
+        - 'magneto.guard'             # Security only
+        - 'magneto.plan-ceo-review'   # CEO only
+        - 'magneto.land-and-deploy'   # DevOps only
+      required_skills: ['magneto.review']  # Must self-review before commit
+    
+    heartbeat:
+      triggers:
+        - on: issue.assigned
+          condition: "issue.labels.includes('backend')"
+          actions:
+            # 1. Plan the implementation
+            - type: invoke
+              tool: magneto.plan
+              args:
+                prompt: 'Implement {{issue.title}}'
+                sprint: '{{issue.sprintId}}'
+            
+            # 2. Do the work (would be actual implementation)
+            
+            # 3. Self-review (required by governance)
+            - type: invoke
+              tool: magneto.review
+              args:
+                base: main
+                sprint: '{{issue.sprintId}}'
+              output: selfReview
+            
+            # 4. Trace the implementation
+            - type: invoke
+              tool: magneto.trace
+              args:
+                add: '{{issue.requirementId}}:{{issue.filePath}}:{{issue.line}}'
+            
+            # 5. Request architect approval
+            - type: request_approval
+              from: ['architect-agent']
+              reason: "Backend implementation complete - awaiting architect review"
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # FRONTEND AGENT - UI implementation, governed by architect
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: frontend-agent
+    name: "Frontend Agent"
+    description: "Frontend/UI implementation with governance"
+    role: frontend
+    adapt: cli
+    model: gpt-4o
+    
+    permissions:
+      - governance.read
+    
+    tools:
+      - magneto.think
+      - magneto.plan
+      - magneto.review
+      - magneto.qa  # Browser testing
+      - magneto.trace
+      - magneto.learn
+    
+    governance:
+      role: frontend
+      can_approve_for: []
+      spending_limit: 2000
+      risk_tolerance: medium
+      blocked_skills:
+        - 'magneto.ship'
+        - 'magneto.guard'
+        - 'magneto.audit'  # Auditor only
+        - 'magneto.plan-ceo-review'
+      required_skills: ['magneto.review', 'magneto.qa']  # Must test before commit
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # TESTER AGENT - QA and testing, independent verification
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: tester-agent
+    name: "Tester Agent"
+    description: "Independent QA with audit privileges"
+    role: tester
+    adapt: cli
+    model: gpt-4o
+    
+    permissions:
+      - governance.read
+      - audit.read  # Can read audit logs for verification
+    
+    tools:
+      - magneto.qa
+      - magneto.audit
+      - magneto.trace
+      - magneto.review
+    
+    governance:
+      role: tester
+      can_approve_for: []
+      spending_limit: 1500
+      risk_tolerance: low
+      blocked_skills:
+        - 'magneto.ship'
+        - 'magneto.guard'
+        - 'magneto.freeze'
+        - 'magneto.plan-ceo-review'
+        - 'magneto.plan-design-review'
+        - 'magneto.plan-eng-review'
+      required_skills: ['magneto.qa']
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # SECURITY AGENT - Cross-cutting security governance
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: security-agent
+    name: "Security Agent"
+    description: "Security review and governance enforcement"
+    role: security
+    adapt: cli
+    model: gpt-4o
+    
+    permissions:
+      - governance.read
+      - governance.approve  # Can approve security-sensitive ops
+      - security.audit
+    
+    tools:
+      - magneto.audit
+      - magneto.guard
+      - magneto.review
+      - magneto.trace
+    
+    governance:
+      role: security
+      can_approve_for: ['devops-agent']  # Can approve devops security ops
+      spending_limit: 3000
+      risk_tolerance: high
+      blocked_skills: ['magneto.ship', 'magneto.plan-ceo-review']
+      required_skills: ['magneto.audit', 'magneto.review']
+    
+    heartbeat:
+      triggers:
+        # Security review before any ship
+        - on: issue.labeled
+          condition: "label == 'ready-for-security-review'"
+          actions:
+            - type: invoke
+              tool: magneto.audit
+              args:
+                since: '24h'
+                skill: 'ship'
+              output: recentShips
+            
+            - type: invoke
+              tool: magneto.review
+              args:
+                diff: '{{issue.diffPath}}'
+                sprint: '{{issue.sprintId}}'
+              output: securityReview
+            
+            - type: condition
+              if: "securityReview.data.blockers == 0"
+              then:
+                - type: label
+                  add: ['security-approved']
+              else:
+                - type: label
+                  add: ['security-blockers']
+
+  # ═══════════════════════════════════════════════════════════════════════════
+  # DEVOPS AGENT - Deployment and shipping (requires CEO/Security approval)
+  # ═══════════════════════════════════════════════════════════════════════════
+  - id: devops-agent
+    name: "DevOps Agent"
+    description: "Deployment and infrastructure with elevated permissions"
+    role: devops
+    adapt: cli
+    model: gpt-4o
+    
+    permissions:
+      - governance.read
+      - deploy.execute  # Can execute deployments (with approval)
+    
+    tools:
+      - magneto.ship
+      - magneto.canary
+      - magneto.benchmark
+      - magneto.trace
+      - magneto.audit
+    
+    governance:
+      role: devops
+      can_approve_for: []  # All ship ops require CEO approval
+      spending_limit: 3000
+      risk_tolerance: high
+      blocked_skills: ['magneto.plan-ceo-review']  # CEO only
+      required_skills: ['magneto.ship']  # All ship ops require approval
+    
+    heartbeat:
+      triggers:
+        # Only ship when explicitly delegated by CEO
+        - on: delegation.received
+          from: 'ceo-agent'
+          scope: ['magneto.ship']
+          actions:
+            - type: invoke
+              tool: magneto.ship
+              args:
+                sprint: '{{delegation.sprintId}}'
+                base: main
+                skip_tests: false
+
+# ─── Budgets by Agent Role ────────────────────────────────────────────────────
+budgets:
+  - id: ceo-agent-budget
+    name: "CEO Agent LLM Budget"
+    scope: agent
+    agent_id: ceo-agent
+    amount: 10000.00
+    currency: USD
+    period: monthly
+
+  - id: dev-team-budget
+    name: "Development Team Budget"
+    scope: agent_group
+    agent_ids: [backend-agent, frontend-agent, tester-agent]
+    amount: 5000.00
+    currency: USD
+    period: monthly
+    alerts:
+      - at: 80%
+        action: notify
+        to: [architect-agent, ceo-agent]
+      - at: 100%
+        action: pause
+        to: [ceo-agent]
+
+# ─── Compliance & Audit ───────────────────────────────────────────────────────
+audit:
+  retention_days: 2555  # 7 years for SOC2
+  required_entries:
+    - skill: ship
+      require_before: security.review.completed
+    - skill: guard
+      require_approval: true
+    - skill: plan-ceo-review
+      require_approval: true
+
+  compliance_checks:
+    soc2_separation_of_duties:
+      description: "Developers cannot ship to production"
+      check: "agent.role NOT IN ['backend', 'frontend'] WHEN skill = ship"
+    
+    security_review_required:
+      description: "Security review required within 24h of ship"
+      check: "EXISTS(audit.entry WHERE type = security.review AND ts > now - 24h)"

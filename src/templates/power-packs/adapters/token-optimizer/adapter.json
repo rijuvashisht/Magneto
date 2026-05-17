@@ -1,0 +1,38 @@
+{
+  "name": "token-optimizer",
+  "version": "1.0.0",
+  "description": "Token-Optimizer integration for Magneto AI - Zero-context token optimization and waste detection",
+  "type": "token-optimizer",
+  "platform": "token-optimizer",
+  "files": {
+    "TOKEN-OPTIMIZER.md": "TOKEN-OPTIMIZER.md",
+    "skill": ".token-optimizer/skills/magneto/SKILL.md"
+  },
+  "config": {
+    "commands": {
+      "optimize": "token-optimizer",
+      "analyze": "token-optimizer analyze",
+      "doctor": "token-optimizer doctor",
+      "dashboard": "token-optimizer dashboard",
+      "savings": "token-optimizer savings"
+    },
+    "hooks": {
+      "preTask": "token-optimizer pre-scan --task",
+      "postTask": "token-optimizer post-analyze --session",
+      "preAgent": "token-optimizer compress-context --agent",
+      "postAgent": "token-optimizer quality-score --agent"
+    },
+    "integration": {
+      "magnetoMetrics": true,
+      "realTimeDashboard": true,
+      "structuralWasteDetection": true,
+      "runtimeCompression": true
+    }
+  },
+  "dependencies": {
+    "token-optimizer": "latest",
+    "python": ">=3.8",
+    "node": ">=16"
+  },
+  "docs": "https://github.com/alexgreensh/token-optimizer"
+}

@@ -1,8 +1,8 @@
 # Module: examples/nextjs-frontend/landing
 
-- **Files:** 10
-- **Total lines:** 360
-- **Total size:** 10.8 KB
+- **Files:** 12
+- **Total lines:** 544
+- **Total size:** 17.4 KB
 
 ## Exports
 
@@ -36,10 +36,20 @@
 - **Path:** `examples/nextjs-frontend/landing/CLAUDE.md`
 - **Lines:** 2 | **Size:** 11 B
 
+### `CODE_REVIEW_REPORT.md`
+
+- **Path:** `examples/nextjs-frontend/landing/CODE_REVIEW_REPORT.md`
+- **Lines:** 66 | **Size:** 1.8 KB
+
 ### `README.md`
 
 - **Path:** `examples/nextjs-frontend/landing/README.md`
-- **Lines:** 37 | **Size:** 1.4 KB
+- **Lines:** 75 | **Size:** 2.9 KB
+
+### `RESEARCH_REPORT.md`
+
+- **Path:** `examples/nextjs-frontend/landing/RESEARCH_REPORT.md`
+- **Lines:** 80 | **Size:** 3.2 KB
 
 ### `eslint.config.mjs`
 
@@ -57,7 +67,7 @@
 ### `next-env.d.ts`
 
 - **Path:** `examples/nextjs-frontend/landing/next-env.d.ts`
-- **Lines:** 7 | **Size:** 247 B
+- **Lines:** 7 | **Size:** 251 B
 
 ### `next.config.ts`
 

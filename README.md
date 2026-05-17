@@ -672,7 +672,72 @@ magneto memory status
 
 ---
 
-## �🧩 Power Pack System
+## ⚡ Power Skills (24 Built-in Commands)
+
+Magneto AI includes **24 power skills** — graph-grounded, multi-LLM, governance-enforcing commands that agents can invoke via slash commands or CLI:
+
+### Core Skills
+| Skill | CLI | Purpose |
+|-------|-----|---------|
+| `/think` | `magneto think` | Structured reasoning with chain-of-thought |
+| `/plan` | `magneto plan` | Strategic planning with dependencies |
+| `/review` | `magneto review` | Graph-aware code review with trace links |
+| `/investigate` | `magneto investigate` | Root-cause debugging with auto-freeze |
+| `/ship` | `magneto ship` | Release automation (sync, test, PR, trace) |
+| `/retro` | `magneto retro` | Sprint retrospective from audit log |
+| `/audit` | `magneto audit` | Read/verify tamper-evident audit log |
+| `/learn` | `magneto learn` | Memory management (patterns, bugs, decisions) |
+| `/guard` | `magneto guard` | Combined careful + freeze safety |
+
+### Traceability Skills
+| Skill | CLI | Purpose |
+|-------|-----|---------|
+| `/trace` | `magneto trace` | Requirement-to-code coverage analysis |
+| `/drift` | `magneto drift` | Detect spec-to-code drift |
+| `/qa` | `magneto qa` | Browser-based QA testing (Playwright) |
+
+### Cross-Model Skills
+| Skill | CLI | Purpose |
+|-------|-----|---------|
+| `/codex review` | `magneto codex review` | Multi-LLM review with convergence |
+| `/codex challenge` | `magneto codex challenge` | Adversarial code challenge |
+| `/codex consult` | `magneto codex consult` | Multi-model architectural consult |
+| `/codex backends` | `magneto codex backends` | Show configured LLM backends |
+
+### Safety Skills
+| Skill | CLI | Purpose |
+|-------|-----|---------|
+| `/careful` | `magneto careful` | Warn before destructive commands |
+| `/freeze` | `magneto freeze` | Lock edits to specific paths |
+| `/unfreeze` | `magneto unfreeze` | Release freeze lock |
+
+### Review Gates
+| Skill | CLI | Purpose |
+|-------|-----|---------|
+| `/plan-ceo-review` | `magneto plan-ceo-review` | Business readiness gate |
+| `/plan-design-review` | `magneto plan-design-review` | Architecture readiness gate |
+| `/plan-eng-review` | `magneto plan-eng-review` | Engineering readiness gate |
+
+### Operations Skills
+| Skill | CLI | Purpose |
+|-------|-----|---------|
+| `/autoplan` | `magneto autoplan` | Auto-generate plan from task |
+| `/benchmark` | `magneto benchmark` | Run performance benchmarks |
+| `/canary` | `magneto canary` | Canary deployment management |
+| `/land-and-deploy` | `magneto land-and-deploy` | Land PR and deploy |
+
+**Example usage:**
+```bash
+magneto review --base main --sprint s-20260517
+magneto ship --draft --skip-tests
+magneto retro --week --output retro.md
+magneto audit --verify --tail 50
+magneto guard src/payments src/auth
+```
+
+---
+
+## 🧩 Power Pack System
 
 Power Packs add domain-specific intelligence to Magneto AI.
 
@@ -814,6 +879,64 @@ magneto adapter install antigravity
 ```
 
 This creates `.agents/` with Magneto skill files for `/magneto-*` commands.
+
+### Paperclip Adapter
+
+Install the Paperclip adapter to expose all 24 Magneto skills as Paperclip tools with full governance integration:
+
+```bash
+magneto init --adapter paperclip
+```
+
+This creates a Paperclip plugin in `packages/paperclip-plugin/` that:
+- Registers all 24 Magneto skills as Paperclip tools
+- **Risk assessment** — Auto-evaluates risk level for each skill invocation
+- **Human-in-the-loop** — High-risk operations trigger Paperclip approval workflows
+- **Governance bridge** — CEO agents use Magneto for strategic decision gates
+- **Audit sync** — Tamper-evident audit log flows to Paperclip Activity
+- **Cost tracking** — LLM usage reported for budget control
+
+**Paperclip CEO agent with Magneto governance:**
+```yaml
+plugins:
+  - name: '@magneto/paperclip-plugin'
+    config:
+      magnetoPath: 'magneto'
+      syncAudit: true
+      governance:
+        autoApproveLowRisk: true
+        requireApprovalForRisk: medium
+
+agents:
+  - id: ceo-agent
+    name: "CEO Agent"
+    tools: [magneto.plan-ceo-review, magneto.guard, magneto.ship, magneto.audit]
+    permissions: [governance.read, governance.approve]
+    heartbeat:
+      on_issue_labeled:
+        # 1. Guard sensitive paths
+        - tool: magneto.guard
+          args: { paths: ['src/payments', 'src/auth'] }
+        
+        # 2. CEO review gate (requires human approval)
+        - tool: magneto.plan-ceo-review
+          args: { sprint: '{{issue.sprintId}}', strict: true }
+        
+        # 3. Ship with full audit trail (requires approval)
+        - tool: magneto.ship
+          args: { sprint: '{{issue.sprintId}}', base: main }
+        
+        # 4. Verify audit chain
+        - tool: magneto.audit
+          args: { verify: true }
+```
+
+**Risk levels:**
+- `magneto.audit`, `magneto.trace` — Low risk, auto-approved
+- `magneto.review`, `magneto.retro` — Medium risk, requires approval
+- `magneto.ship`, `magneto.guard` — High/Critical risk, requires CEO/board approval
+
+See `packages/paperclip-plugin/` for full plugin source and example company configuration.
 
 ### Manus AI Adapter
 
@@ -974,6 +1097,25 @@ magneto-ai/
 | `magneto analyze` | Analyze codebase and build structured memory |
 | `magneto analyze --include src lib` | Analyze specific directories only |
 | `magneto analyze --depth 3` | Limit directory scan depth |
+| `magneto skills list` | List all registered skills |
+| `magneto skills install <skill>` | Install a skill to IDE |
+| `magneto skills verify` | Verify all skills have SKILL.md |
+| `magneto review` | Graph-aware code review |
+| `magneto review --diff <file>` | Review specific diff |
+| `magneto investigate --error <msg>` | Debug with auto-freeze |
+| `magneto ship` | Release automation |
+| `magneto ship --draft` | Create draft PR |
+| `magneto retro --sprint <id>` | Sprint retrospective |
+| `magneto audit --verify` | Verify audit hash chain |
+| `magneto learn --save <text>` | Save a learning |
+| `magneto guard <paths...>` | Activate safety guard |
+| `magneto careful` | Enable careful mode |
+| `magneto freeze <paths...>` | Freeze paths for editing |
+| `magneto unfreeze` | Unfreeze all paths |
+| `magneto trace --coverage` | Show trace coverage |
+| `magneto drift --spec <file>` | Detect spec drift |
+| `magneto codex review` | Cross-model code review |
+| `magneto plan-ceo-review` | CEO review gate |
 
 ---
 

@@ -5,6 +5,7 @@ import {
   githubPath,
   vscodePath,
   MAGNETO_SUBDIRS,
+  MAGNETO_SAFETY_STATE,
   getTemplatesDir,
   COPILOT_INSTRUCTIONS,
   AGENTS_DIR,
@@ -55,6 +56,17 @@ export async function scaffold(projectRoot: string, options?: ScaffoldOptions): 
 
   // Write scripts
   writeScripts(projectRoot);
+
+  // Write default safety.json (only if not already present)
+  const safetyPath = magnetoPath(projectRoot, 'safety.json');
+  if (!fileExists(safetyPath)) {
+    writeJson(safetyPath, {
+      careful: false,
+      freezeGlobs: [],
+      updatedAt: new Date().toISOString(),
+      actor: 'init',
+    });
+  }
 
   // Create .github/copilot-instructions.md
   const copilotPath = path.join(projectRoot, COPILOT_INSTRUCTIONS);

@@ -78,12 +78,26 @@ A feature implementation task where Magneto AI:
 - **Tester agent** generates auth edge-case tests (expired tokens, role-based access)
 - **Requirements agent** validates against the auth spec
 
+**With Power Skills:**
+```bash
+magneto guard src/auth src/api          # Lock auth files during work
+magneto review --base main             # Graph-aware code review
+magneto ship --sprint s-nextjs-auth    # Release with trace links
+```
+
 ### 2. Optimize Bundle Size (`tasks/optimize-bundle-size.json`)
 
 A performance review where Magneto AI:
 - **Orchestrator** identifies large dependencies and lazy-load candidates
 - **Backend agent** analyzes dynamic imports and tree-shaking opportunities
 - **Tester agent** ensures optimizations don't break existing functionality
+
+**With Power Skills:**
+```bash
+magneto trace --coverage                # Check if optimization is traced
+magneto benchmark "npm run build"      # Measure build performance
+magneto drift --spec design.md         # Ensure bundle changes match spec
+```
 
 ### 3. Review Component Architecture (`tasks/review-component-architecture.json`)
 
@@ -92,7 +106,16 @@ An architecture review where Magneto AI:
 - **Backend agent** evaluates state management patterns
 - **Requirements agent** checks component contracts against design specs
 
+**With Power Skills:**
+```bash
+magneto codex review --diff changes.patch   # Multi-LLM review
+magneto plan-design-review --strict         # Architecture readiness gate
+magneto learn --save "Use Zustand for global state" --tags architecture
+```
+
 ## How It Works in Windsurf
+
+### Traditional Workflow
 
 1. **Create a task** — Drop a JSON task file in `.magneto/tasks/`
 2. **Plan** — `magneto plan tasks/implement-auth-flow.json`
@@ -105,6 +128,64 @@ An architecture review where Magneto AI:
    - Contradictions detected (e.g., test expects old behavior vs new requirement)
    - Single merged report with confidence scores
 
+### Power Skills Workflow (New)
+
+Magneto now includes 24 **Power Skills** — graph-grounded, multi-LLM, governance-enforcing commands:
+
+```bash
+# 1. Safety first — freeze critical paths
+magneto guard src/auth src/payments
+
+# 2. Graph-aware code review
+magneto review --base main --sprint s-20260517
+
+# 3. Investigate any issues found
+magneto investigate --error "Hydration mismatch" --file src/components/Login.tsx
+
+# 4. Ship with full traceability
+magneto ship --base main --sprint s-20260517
+
+# 5. Verify audit trail
+magneto audit --verify
+```
+
+**Key Power Skills for Next.js:**
+
+| Skill | When to Use |
+|-------|-------------|
+| `magneto guard` | Before working on auth/payments — locks paths |
+| `magneto review` | Before merging — graph-aware code review |
+| `magneto trace` | Check requirement-to-code coverage |
+| `magneto drift` | Verify implementation matches design spec |
+| `magneto qa` | Run Playwright tests on the deployment |
+| `magneto ship` | Release automation with trace links |
+| `magneto retro` | Sprint retrospective from audit data |
+
+### Example: Auth Feature with Power Skills
+
+```bash
+# Step 1: Initialize sprint
+magneto init
+
+# Step 2: Guard sensitive paths
+magneto guard src/auth src/lib/password.ts
+
+# Step 3: Plan with traceability
+magneto plan tasks/implement-auth-flow.json
+
+# Step 4: Run with safety
+magneto run tasks/implement-auth-flow.json --mode assist
+
+# Step 5: Review before shipping
+magneto review --base main
+
+# Step 6: Ship with trace links
+magneto ship --sprint s-20260517
+
+# Step 7: Verify audit
+magneto audit --tail 10
+```
+
 ## Configuration
 
 See `magneto.config.json` for the project-specific configuration including:
@@ -112,6 +193,32 @@ See `magneto.config.json` for the project-specific configuration including:
 - Power packs (TypeScript, Next.js, React)
 - Memory mode (internal-first)
 - Role assignments
+
+### Power Skills Configuration
+
+The Power Skills system stores data in `.magneto/`:
+
+```
+.magneto/
+├── audit.jsonl              # Tamper-evident audit log (hash-chained)
+├── sprints/                 # Sprint artifacts
+│   └── s-20260517/
+│       ├── plan.md
+│       ├── review-report.md
+│       └── trace.json
+├── safety.json              # Careful mode & freeze state
+└── memory/
+    ├── learnings.json       # Persistent patterns & decisions
+    └── modules/
+        └── patterns.md      # Anti-patterns and best practices
+```
+
+**Enable audit verification in CI:**
+```yaml
+# .github/workflows/audit.yml
+- name: Verify Magneto Audit Chain
+  run: magneto audit --verify
+```
 
 ## Key Insight
 

@@ -13,6 +13,7 @@ export type LLMPlatform =
   | 'cursor'
   | 'windsurf'
   | 'claude-code'
+  | 'token-optimizer'
   | 'manus'
   | 'generic-openai'
   | 'unknown';
@@ -38,6 +39,7 @@ const PLATFORM_TOOLS: Record<LLMPlatform, string[]> = {
   'cursor': ['Read', 'Edit', 'Bash', 'Glob', 'Grep', 'MCP', 'Composer'],
   'windsurf': ['Read', 'Edit', 'Bash', 'Glob', 'Grep', 'Cascade'],
   'claude-code': ['Read', 'Edit', 'Bash', 'Glob', 'Grep', 'MCP', 'Subagent'],
+  'token-optimizer': ['Optimize', 'Compress', 'Analyze', 'Dashboard'],
   'manus': ['Read', 'Edit', 'Bash', 'API'],
   'generic-openai': ['Read', 'Edit', 'Bash'],
   'unknown': ['Read', 'Edit'],
@@ -49,6 +51,7 @@ const PLATFORM_DEFAULT_MODELS: Record<LLMPlatform, string> = {
   'cursor': 'claude-sonnet-4',
   'windsurf': 'claude-sonnet-4',
   'claude-code': 'claude-sonnet-4',
+  'token-optimizer': 'token-optimizer-v5',
   'manus': 'claude-opus-4',
   'generic-openai': 'gpt-4',
   'unknown': 'gpt-3.5-turbo',
@@ -60,6 +63,7 @@ const PLATFORM_AGENT_SUPPORT: Record<LLMPlatform, boolean> = {
   'cursor': true,
   'windsurf': true,
   'claude-code': true,
+  'token-optimizer': true,
   'manus': false,
   'generic-openai': false,
   'unknown': false,
@@ -71,6 +75,7 @@ const PLATFORM_MCP_SUPPORT: Record<LLMPlatform, boolean> = {
   'cursor': true,
   'windsurf': false,
   'claude-code': true,
+  'token-optimizer': false,
   'manus': false,
   'generic-openai': false,
   'unknown': false,
@@ -82,6 +87,7 @@ const PLATFORM_MAX_AGENTS: Record<LLMPlatform, number> = {
   'cursor': 5,
   'windsurf': 3,
   'claude-code': 20,
+  'token-optimizer': 1,
   'manus': 1,
   'generic-openai': 5,
   'unknown': 1,
@@ -93,6 +99,7 @@ const PLATFORM_CONFIG_PATHS: Record<LLMPlatform, string | undefined> = {
   'cursor': '.cursor/agents',
   'windsurf': '.windsurf/agents.md',
   'claude-code': '.claude/agents',
+  'token-optimizer': undefined,
   'manus': undefined,
   'generic-openai': undefined,
   'unknown': undefined,
@@ -107,6 +114,7 @@ export function detectLLMEnvironment(projectRoot: string = process.cwd()): LLMEn
     { check: () => detectCursor(projectRoot), name: 'Cursor' },
     { check: () => detectWindsurf(projectRoot), name: 'Windsurf' },
     { check: () => detectClaudeCode(projectRoot), name: 'Claude Code' },
+    { check: () => detectTokenOptimizer(), name: 'Token-Optimizer' },
     { check: () => detectManus(), name: 'Manus' },
     { check: () => detectGenericOpenAI(), name: 'Generic OpenAI' },
   ];
@@ -239,6 +247,27 @@ function detectManus(): LLMEnvironment | null {
 }
 
 /**
+ * Detect Token-Optimizer
+ */
+function detectTokenOptimizer(): LLMEnvironment | null {
+  const { execSync } = require('child_process');
+  
+  try {
+    // Check if token-optimizer is installed
+    execSync('which token-optimizer', { stdio: 'ignore' });
+    return createEnvironment('token-optimizer');
+  } catch {
+    try {
+      // Check for Python script
+      execSync('which measure.py', { stdio: 'ignore' });
+      return createEnvironment('token-optimizer');
+    } catch {
+      return null;
+    }
+  }
+}
+
+/**
  * Detect generic OpenAI setup
  */
 function detectGenericOpenAI(): LLMEnvironment | null {
@@ -283,6 +312,7 @@ function getAvailableModels(platform: LLMPlatform): string[] {
     'cursor': ['claude-opus-4', 'claude-sonnet-4', 'claude-haiku', 'gpt-4', 'gpt-3.5-turbo'],
     'windsurf': ['claude-opus-4', 'claude-sonnet-4', 'claude-haiku'],
     'claude-code': ['claude-opus-4', 'claude-sonnet-4', 'claude-haiku', 'claude-opus-4-7'],
+    'token-optimizer': ['token-optimizer-v5'],
     'manus': ['claude-opus-4', 'claude-sonnet-4'],
     'generic-openai': ['gpt-4', 'gpt-4-turbo', 'gpt-3.5-turbo', 'gpt-4o'],
     'unknown': ['gpt-3.5-turbo'],

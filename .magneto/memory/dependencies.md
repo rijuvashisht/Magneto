@@ -6,21 +6,21 @@
 
 | Package | Used By (files) |
 |---|---|
-| `path` | 72 files |
-| `fs` | 52 files |
+| `path` | 77 files |
+| `fs` | 56 files |
 | `@/components` | 3 files |
+| `child_process` | 8 files |
 | `vscode` | 7 files |
+| `readline` | 7 files |
 | `events` | 7 files |
 | `os` | 7 files |
-| `child_process` | 6 files |
-| `readline` | 6 files |
 | `chalk` | 5 files |
 | `next` | 2 files |
+| `crypto` | 3 files |
 | `eslint-config-next` | 1 files |
 | `react` | 2 files |
 | `@sinclair/typebox` | 2 files |
 | `util` | 2 files |
-| `crypto` | 2 files |
 | `jsonwebtoken` | 2 files |
 | `eslint` | 1 files |
 | `mdx` | 1 files |
@@ -48,7 +48,7 @@
 | `packages/vscode-extension/src/performanceMetrics.ts` | `./magnetoService` |
 | `packages/vscode-extension/src/tokenGraph.ts` | `./tokenMetrics` |
 | `packages/vscode-extension/src/tokenMetrics.ts` | `./magnetoService` |
-| `src/cli.ts` | `./utils/logger`, `./commands/init`, `./commands/refresh`, `./commands/detect`, `./commands/doctor`, `./commands/plan`, `./commands/run`, `./commands/merge`, `./commands/generate`, `./commands/analyze`, `./commands/query`, `./commands/telepathy`, `../package.json` |
+| `src/cli.ts` | `./utils/logger`, `./commands/init`, `./commands/refresh`, `./commands/detect`, `./commands/doctor`, `./commands/plan`, `./commands/run`, `./commands/merge`, `./commands/generate`, `./commands/analyze`, `./commands/query`, `./commands/telepathy`, `../package.json`, `./core/agent-types` |
 | `src/commands/adapter.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs`, `../core/adapter-loader` |
 | `src/commands/analyze.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
 | `src/commands/checkpoint.ts` | `../utils/logger`, `../utils/paths` |
@@ -68,8 +68,14 @@
 | `src/commands/sdd.ts` | `../utils/logger`, `../utils/paths`, `../core/sdd/types`, `../core/sdd/framework`, `../core/sdd/detector` |
 | `src/commands/security.ts` | `../core/security-audit`, `../core/dependency-scanner`, `../core/dependency-fixer`, `../core/compliance-engine`, `../core/security-fixer`, `../utils/logger`, `../core/vulnerability-scanner` |
 | `src/commands/task.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/commands/team.ts` | `../utils/logger`, `../utils/paths`, `../core/llm-environment`, `../core/agent-templates` |
 | `src/commands/telepathy.ts` | `../utils/logger`, `../utils/paths` |
 | `src/core/adapter-loader.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/core/agent-adapters.ts` | `./agent-types`, `./llm-environment` |
+| `src/core/agent-advanced.ts` | `../utils/logger`, `../utils/fs`, `./agent-types`, `../utils/paths` |
+| `src/core/agent-runtime.ts` | `../utils/logger`, `../utils/fs`, `../utils/paths`, `./llm-environment` |
+| `src/core/agent-templates.ts` | `../utils/paths`, `../utils/logger`, `./agent-types` |
+| `src/core/agent-types.ts` | `./llm-environment` |
 | `src/core/approval-workflow.ts` | `../utils/logger`, `../utils/fs`, `../utils/paths` |
 | `src/core/checkpoint-manager.ts` | `../utils/fs` |
 | `src/core/compliance-engine.ts` | `./vulnerability-scanner`, `./dependency-scanner`, `../utils/logger` |
@@ -81,6 +87,7 @@
 | `src/core/graph-builder.ts` | `./knowledge-graph`, `../utils/logger` |
 | `src/core/graph-storage.ts` | `./knowledge-graph`, `../utils/fs` |
 | `src/core/interactive-workflow.ts` | `../utils/logger`, `../utils/paths`, `../utils/fs` |
+| `src/core/llm-environment.ts` | `../utils/logger` |
 | `src/core/memory-lock.ts` | `../utils/logger` |
 | `src/core/memory-store.ts` | `../utils/fs` |
 | `src/core/merge-results.ts` | `../utils/logger` |

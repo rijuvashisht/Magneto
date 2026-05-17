@@ -25,10 +25,14 @@ export const MAGNETO_SUBDIRS = [
   'output',
   'power-packs',
   'adapters',
+  'sprints',
 ];
 
+export const MAGNETO_AUDIT_LOG = path.join(MAGNETO_DIR, 'audit.jsonl');
+export const MAGNETO_SAFETY_STATE = path.join(MAGNETO_DIR, 'safety.json');
+
 export function resolveProjectRoot(cwd?: string): string {
-  return cwd || process.cwd();
+  return cwd || process.env['MAGNETO_CWD'] || process.cwd();
 }
 
 export function magnetoPath(projectRoot: string, ...segments: string[]): string {

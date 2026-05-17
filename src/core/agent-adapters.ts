@@ -232,6 +232,96 @@ export class GenericOpenAIAdapter implements AgentAdapter {
 }
 
 // ============================================================================
+// Token-Optimizer Adapter (External Process)
+// ============================================================================
+
+export class TokenOptimizerAdapter implements AgentAdapter {
+  platform: LLMPlatform = 'token-optimizer';
+  private tokenOptimizerPath?: string;
+  
+  constructor() {
+    // Detect Token-Optimizer installation
+    this.tokenOptimizerPath = this.detectTokenOptimizer();
+  }
+  
+  async isAvailable(): Promise<boolean> {
+    return !!this.tokenOptimizerPath;
+  }
+  
+  async spawnAgent(config: AgentConfig, teamId: string): Promise<AgentProcess> {
+    if (!this.tokenOptimizerPath) {
+      throw new Error('Token-Optimizer not found. Install from https://github.com/alexgreensh/token-optimizer');
+    }
+    
+    const agentId = `token-optimizer-${Date.now()}`;
+    
+    // Token-Optimizer runs as external process - no context tokens consumed
+    return {
+      id: agentId,
+      teamId,
+      config,
+      status: 'running',
+      workDir: process.cwd(),
+      env: { platform: this.platform } as LLMEnvironment,
+      spawnTime: new Date(),
+      cost: {
+        tokensIn: 0,  // Zero context consumption
+        tokensOut: 0,
+        costUsd: 0,
+        model: 'token-optimizer-v5',
+      },
+      artifacts: [],
+    };
+  }
+  
+  async sendMessage(agentId: string, message: string): Promise<void> {
+    if (!this.tokenOptimizerPath) return;
+    
+    // Execute Token-Optimizer command externally
+    const { exec } = require('child_process');
+    const command = `${this.tokenOptimizerPath} ${message}`;
+    
+    exec(command, (error: any, stdout: string, stderr: string) => {
+      if (error) {
+        console.error(`[Token-Optimizer:${agentId}] Error: ${error.message}`);
+        return;
+      }
+      if (stderr) {
+        console.error(`[Token-Optimizer:${agentId}] Stderr: ${stderr}`);
+        return;
+      }
+      console.log(`[Token-Optimizer:${agentId}] ${stdout}`);
+    });
+  }
+  
+  async getStatus(agentId: string): Promise<'running' | 'completed' | 'failed' | 'unknown'> {
+    // Token-Optimizer commands are typically short-lived
+    return 'completed';
+  }
+  
+  async killAgent(agentId: string): Promise<void> {
+    console.log(`[Token-Optimizer] Killed agent ${agentId}`);
+  }
+  
+  private detectTokenOptimizer(): string | undefined {
+    const { execSync } = require('child_process');
+    try {
+      // Check if token-optimizer is in PATH
+      execSync('which token-optimizer', { stdio: 'ignore' });
+      return 'token-optimizer';
+    } catch {
+      try {
+        // Check for Python script
+        execSync('which measure.py', { stdio: 'ignore' });
+        return 'python measure.py';
+      } catch {
+        return undefined;
+      }
+    }
+  }
+}
+
+// ============================================================================
 // Adapter Factory
 // ============================================================================
 
@@ -254,6 +344,11 @@ export async function getAdapterForEnvironment(
       if (await windsurf.isAvailable()) return windsurf;
       break;
       
+    case 'token-optimizer':
+      const tokenOptimizer = new TokenOptimizerAdapter();
+      if (await tokenOptimizer.isAvailable()) return tokenOptimizer;
+      break;
+      
     case 'generic-openai':
     default:
       const openai = new GenericOpenAIAdapter();
@@ -272,6 +367,7 @@ export const ADAPTERS: Record<LLMPlatform, new () => AgentAdapter> = {
   'vscode-copilot': CopilotAdapter,
   'claude-code': ClaudeCodeAdapter,
   'windsurf': WindsurfAdapter,
+  'token-optimizer': TokenOptimizerAdapter,
   'manus': GenericOpenAIAdapter,  // Manus uses OpenAI-compatible API
   'generic-openai': GenericOpenAIAdapter,
   'unknown': GenericOpenAIAdapter,

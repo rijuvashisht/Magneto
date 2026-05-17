@@ -49,6 +49,45 @@ import {
   sddStatusCommand,
   sddSyncCommand,
 } from './commands/sdd';
+import {
+  skillsListCommand,
+  skillsShowCommand,
+  skillsInstallCommand,
+  skillsUninstallCommand,
+  skillsDoctorCommand,
+  skillsVerifyCommand,
+} from './commands/skills';
+import {
+  safetyCarefulCommand,
+  safetyFreezeCommand,
+  safetyUnfreezeCommand,
+  safetyGuardCommand,
+  safetyStatusCommand,
+  safetyCheckCommand,
+} from './commands/safety';
+import {
+  traceCommand,
+  driftCommand,
+  qaCommand,
+} from './commands/skill-runner';
+import {
+  codexReviewCommand,
+  codexChallengeCommand,
+  codexConsultCommand,
+  codexBackendsCommand,
+} from './commands/codex';
+import {
+  reviewCommand,
+  investigateCommand,
+  shipCommand,
+  retroCommand,
+  auditCommand,
+  learnCommand,
+  guardCommand,
+  planCeoReviewCommand,
+  planDesignReviewCommand,
+  planEngReviewCommand,
+} from './commands/more-skills';
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const pkg = require('../package.json') as { version: string };
@@ -1098,4 +1137,429 @@ team
   .option('--agent <id>', 'Specific agent to resume')
   .action(async (teamId, options) => { await teamResumeCommand(teamId, options); });
 
+// ── Skills ───────────────────────────────────────────────────────────────────
+const skills = program
+  .command('skills')
+  .description('Manage Magneto Power Skills (install, list, doctor, verify)');
+
+skills
+  .command('list')
+  .description('List all available Magneto Power Skills')
+  .option('--json', 'Output as JSON', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto skills list
+  $ magneto skills list --json
+`)
+  .action(async (options) => { await skillsListCommand(options); });
+
+skills
+  .command('show <skill>')
+  .description('Show details for a specific skill')
+  .addHelpText('after', `
+Examples:
+  $ magneto skills show think
+  $ magneto skills show plan
+`)
+  .action(async (skill) => { await skillsShowCommand(skill); });
+
+skills
+  .command('install [skills...]')
+  .description('Install skills into agent config directories')
+  .option('--host <host>', 'Target host: claude, cursor, windsurf, copilot, codex, openclaw, all', 'all')
+  .option('--all', 'Install all available skills', false)
+  .option('--project', 'Install into project-local config (default: global)', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto skills install think plan review
+  $ magneto skills install --all --host claude
+  $ magneto skills install --all --host cursor --project
+`)
+  .action(async (skillNames, options) => { await skillsInstallCommand({ ...options, skills: skillNames }); });
+
+skills
+  .command('uninstall [skills...]')
+  .description('Uninstall skills from agent config directories')
+  .option('--host <host>', 'Target host: claude, cursor, windsurf, copilot, codex, openclaw, all', 'all')
+  .option('--all', 'Uninstall all skills', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto skills uninstall think
+  $ magneto skills uninstall --all --host cursor
+`)
+  .action(async (skillNames, options) => { await skillsUninstallCommand({ ...options, skills: skillNames }); });
+
+skills
+  .command('doctor')
+  .description('Check skill installation health across all hosts')
+  .addHelpText('after', `
+Examples:
+  $ magneto skills doctor
+`)
+  .action(async () => { await skillsDoctorCommand(); });
+
+skills
+  .command('verify')
+  .description('Verify audit log integrity (hash chain)')
+  .addHelpText('after', `
+Examples:
+  $ magneto skills verify
+`)
+  .action(async () => { await skillsVerifyCommand(); });
+
+// ── Safety ────────────────────────────────────────────────────────────────────
+const safety = program
+  .command('safety')
+  .description('Manage Karpathy-inspired safety rails (/careful, /freeze, /guard, /unfreeze)');
+
+safety
+  .command('careful')
+  .description('Enable careful mode — warn before any destructive command')
+  .option('--off', 'Disable careful mode', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto safety careful
+  $ magneto safety careful --off
+`)
+  .action(async (options) => { await safetyCarefulCommand(options); });
+
+safety
+  .command('freeze [dirs...]')
+  .description('Lock specified directories against edits')
+  .option('--all', 'Freeze the entire project', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto safety freeze src/auth src/payments
+  $ magneto safety freeze --all
+`)
+  .action(async (dirs, options) => { await safetyFreezeCommand(options.all ? [] : dirs); });
+
+safety
+  .command('unfreeze [dirs...]')
+  .description('Release the edit lock on specified directories (or all)')
+  .option('--all', 'Unfreeze all locked directories', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto safety unfreeze src/auth
+  $ magneto safety unfreeze --all
+`)
+  .action(async (_dirs, _options) => { await safetyUnfreezeCommand(); });
+
+safety
+  .command('guard [dirs...]')
+  .description('Enable both careful + freeze together (maximum safety)')
+  .option('--all', 'Guard the entire project', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto safety guard src/auth src/payments
+  $ magneto safety guard --all
+`)
+  .action(async (dirs, options) => { await safetyGuardCommand(options.all ? [] : dirs); });
+
+safety
+  .command('status')
+  .description('Show current safety state (careful mode, frozen dirs)')
+  .option('--json', 'Output as JSON', false)
+  .addHelpText('after', `
+Examples:
+  $ magneto safety status
+  $ magneto safety status --json
+`)
+  .action(async () => { await safetyStatusCommand(); });
+
+safety
+  .command('check <command>')
+  .description('Check whether a shell command is blocked by current safety rules')
+  .addHelpText('after', `
+Examples:
+  $ magneto safety check "rm -rf dist/"
+  $ magneto safety check "git push --force"
+`)
+  .action(async (command) => { await safetyCheckCommand(command); });
+
+// ── Trace ────────────────────────────────────────────────────────────────────
+program
+  .command('trace')
+  .description('Requirement ↔ design ↔ code ↔ test link graph (/trace skill)')
+  .option('--list', 'List all nodes in the trace graph')
+  .option('--coverage', 'Show requirement coverage report')
+  .option('--impact <id>', 'Show downstream impact of a node')
+  .option('--export', 'Export graph to .magneto/trace-export.json')
+  .option('--import <file>', 'Import graph from a JSON file')
+  .option('--sprint <id>', 'Sprint ID for artifact storage')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto trace --list
+  $ magneto trace --coverage
+  $ magneto trace --impact req-1
+  $ magneto trace --export
+  $ magneto trace --import ./trace.json
+`)
+  .action(async (options) => { await traceCommand(options); });
+
+// ── Drift ─────────────────────────────────────────────────────────────────────
+program
+  .command('drift')
+  .description('Detect spec ↔ code drift (/drift skill)')
+  .option('--spec <file>', 'Path to spec/design/plan markdown file')
+  .option('--max-files <n>', 'Max source files to scan', (v) => parseInt(v, 10))
+  .option('--output <file>', 'Write report to this file instead of default')
+  .option('--sprint <id>', 'Sprint ID for artifact storage')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto drift
+  $ magneto drift --spec .magneto/sprints/s-xxx/design.md
+  $ magneto drift --output drift.md
+`)
+  .action(async (options) => {
+    await driftCommand({
+      spec: options.spec,
+      maxFiles: options.maxFiles,
+      output: options.output,
+      sprint: options.sprint,
+      json: options.json,
+    });
+  });
+
+// ── QA ───────────────────────────────────────────────────────────────────────
+program
+  .command('qa')
+  .description('Run browser QA against a local or staging URL (/qa skill)')
+  .option('--url <url>', 'Base URL to test (or set MAGNETO_QA_URL)')
+  .option('--paths <paths...>', 'URL paths to test', ['/'])
+  .option('--browser <browser>', 'Browser engine: chromium | firefox | webkit', 'chromium')
+  .option('--headed', 'Run in headed (visible) mode', false)
+  .option('--timeout <ms>', 'Per-page timeout in ms', (v) => parseInt(v, 10), 15000)
+  .option('--output <file>', 'Write QA report to this file')
+  .option('--no-a11y', 'Skip accessibility checks')
+  .option('--sprint <id>', 'Sprint ID for artifact storage')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto qa --url http://localhost:3000
+  $ magneto qa --url http://localhost:3000 --paths / /login /dashboard
+  $ magneto qa --url http://staging.acme.com --browser firefox
+`)
+  .action(async (options) => {
+    await qaCommand({
+      url: options.url,
+      paths: options.paths,
+      browser: options.browser,
+      headed: options.headed,
+      timeout: options.timeout,
+      output: options.output,
+      noA11y: options.noA11y,
+      sprint: options.sprint,
+      json: options.json,
+    });
+  });
+
+// ── Codex ─────────────────────────────────────────────────────────────────────
+const codex = program
+  .command('codex')
+  .description('Cross-model second opinion (/codex skill)');
+
+codex
+  .command('review')
+  .description('Run multi-model code review (bugs, security, perf)')
+  .option('--diff <file>', 'Git diff file to review')
+  .option('--code <file>', 'Source file to review')
+  .option('--prompt <text>', 'Additional context or question')
+  .option('--backends <backends...>', 'Backends to use: openai, anthropic, ollama, gemini')
+  .option('--timeout <ms>', 'Per-model timeout in ms', (v) => parseInt(v, 10))
+  .option('--budget <usd>', 'Max spend in USD', (v) => parseFloat(v))
+  .option('--output <file>', 'Write report to this file')
+  .option('--sprint <id>', 'Sprint ID for artifact storage')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto codex review
+  $ magneto codex review --diff changes.patch
+  $ magneto codex review --code src/auth.ts
+`)
+  .action(async (options) => { await codexReviewCommand(options); });
+
+codex
+  .command('challenge')
+  .description('Adversarial review — try to break the code')
+  .option('--diff <file>', 'Git diff file')
+  .option('--code <file>', 'Source file')
+  .option('--prompt <text>', 'Extra context')
+  .option('--backends <backends...>', 'Backends to use')
+  .option('--timeout <ms>', 'Per-model timeout in ms', (v) => parseInt(v, 10))
+  .option('--budget <usd>', 'Max spend in USD', (v) => parseFloat(v))
+  .option('--output <file>', 'Write report to this file')
+  .option('--sprint <id>', 'Sprint ID')
+  .option('--json', 'Output as JSON')
+  .action(async (options) => { await codexChallengeCommand(options); });
+
+codex
+  .command('consult')
+  .description('Open-ended consultation across multiple models')
+  .option('--prompt <text>', 'Your question or context (required)')
+  .option('--diff <file>', 'Optional diff for context')
+  .option('--code <file>', 'Optional code for context')
+  .option('--backends <backends...>', 'Backends to use')
+  .option('--timeout <ms>', 'Per-model timeout in ms', (v) => parseInt(v, 10))
+  .option('--budget <usd>', 'Max spend in USD', (v) => parseFloat(v))
+  .option('--output <file>', 'Write report to this file')
+  .option('--sprint <id>', 'Sprint ID')
+  .option('--json', 'Output as JSON')
+  .action(async (options) => { await codexConsultCommand(options); });
+
+codex
+  .command('backends')
+  .description('Show which LLM backends are configured and available')
+  .action(async (options) => { await codexBackendsCommand(options); });
+
+// ── Review ───────────────────────────────────────────────────────────────────
+program
+  .command('review')
+  .description('Graph-aware code review (/review skill)')
+  .option('--diff <file>', 'Git diff file to review (default: current git diff)')
+  .option('--base <ref>', 'Base ref for diff (default: HEAD)')
+  .option('--sprint <id>', 'Sprint ID for artifact storage')
+  .option('--output <file>', 'Write report to this file')
+  .option('--no-codex', 'Skip cross-model review (faster)')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto review
+  $ magneto review --diff changes.patch
+  $ magneto review --base main --output review.md
+`)
+  .action(async (options) => { await reviewCommand(options); });
+
+// ── Investigate ────────────────────────────────────────────────────────────────
+program
+  .command('investigate')
+  .description('Root-cause debugging with auto-freeze (/investigate skill)')
+  .option('--error <text>', 'Error message or stack trace')
+  .option('--file <path>', 'Primary file to investigate')
+  .option('--sprint <id>', 'Sprint ID')
+  .option('--no-freeze', 'Skip auto-freeze of affected module')
+  .addHelpText('after', `
+Examples:
+  $ magneto investigate --error "TypeError: Cannot read..."
+  $ magneto investigate --file src/auth.ts
+`)
+  .action(async (options) => { await investigateCommand(options); });
+
+// ── Ship ─────────────────────────────────────────────────────────────────────
+program
+  .command('ship')
+  .description('Release automation: sync, test, PR, trace links (/ship skill)')
+  .option('--draft', 'Create draft PR')
+  .option('--skip-tests', 'Skip running tests')
+  .option('--skip-sync', 'Skip syncing with main')
+  .option('--skip-trace', 'Skip writing trace links')
+  .option('--sprint <id>', 'Sprint ID')
+  .option('--base <ref>', 'Base branch (default: main)')
+  .addHelpText('after', `
+Examples:
+  $ magneto ship
+  $ magneto ship --draft --skip-tests
+`)
+  .action(async (options) => { await shipCommand(options); });
+
+// ── Retro ────────────────────────────────────────────────────────────────────
+program
+  .command('retro')
+  .description('Sprint retrospective from audit log (/retro skill)')
+  .option('--sprint <id>', 'Analyze specific sprint')
+  .option('--week', 'Analyze last 7 days')
+  .option('--project', 'Analyze entire project')
+  .option('--output <file>', 'Write report to file')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto retro --sprint s-20260512
+  $ magneto retro --week
+  $ magneto retro --project --output retro.md
+`)
+  .action(async (options) => { await retroCommand(options); });
+
+// ── Audit ──────────────────────────────────────────────────────────────────────
+program
+  .command('audit')
+  .description('Read and verify tamper-evident audit log (/audit skill)')
+  .option('--tail <n>', 'Show last N events', (v) => parseInt(v, 10), 20)
+  .option('--sprint <id>', 'Filter by sprint')
+  .option('--skill <name>', 'Filter by skill')
+  .option('--since <time>', 'Time filter (e.g., 1h, 2026-01-01)')
+  .option('--verify', 'Verify hash chain integrity')
+  .option('--json', 'Output as JSON')
+  .addHelpText('after', `
+Examples:
+  $ magneto audit --tail 50
+  $ magneto audit --verify
+  $ magneto audit --skill review --since 1h
+`)
+  .action(async (options) => { await auditCommand(options); });
+
+// ── Learn ─────────────────────────────────────────────────────────────────────
+program
+  .command('learn')
+  .description('Manage persistent Magneto memory (/learn skill)')
+  .option('--list', 'List recent learnings')
+  .option('--search <query>', 'Search learnings')
+  .option('--save <text>', 'Save a new learning')
+  .option('--tags <tags...>', 'Tags for saved learning', ['pattern'])
+  .option('--prune', 'Prune old learnings')
+  .option('--older-than <days>', 'Prune learnings older than N days', (v) => parseInt(v, 10))
+  .option('--export <file>', 'Export learnings to JSON file')
+  .option('--import <file>', 'Import learnings from JSON file')
+  .addHelpText('after', `
+Examples:
+  $ magneto learn --list
+  $ magneto learn --save "Always validate JWT before DB query" --tags security
+  $ magneto learn --prune --older-than 90
+`)
+  .action(async (options) => { await learnCommand(options); });
+
+// ── Guard ─────────────────────────────────────────────────────────────────────
+program
+  .command('guard')
+  .description('Combined /careful + /freeze safety (/guard skill)')
+  .argument('[paths...]', 'Paths to freeze (e.g., src/payments)')
+  .option('--off', 'Deactivate guard (release freeze + careful)')
+  .addHelpText('after', `
+Examples:
+  $ magneto guard src/payments
+  $ magneto guard src/auth src/api
+  $ magneto guard --off
+`)
+  .action(async (paths, options) => { await guardCommand({ paths, off: options.off }); });
+
+// ── Plan Review Gates ────────────────────────────────────────────────────────
+program
+  .command('plan-ceo-review')
+  .description('CEO-level business readiness review (/plan-ceo-review)')
+  .option('--plan <file>', 'Path to plan markdown file')
+  .option('--sprint <id>', 'Sprint ID (reads plan.md from sprint)')
+  .option('--strict', 'Exit 1 if checks fail')
+  .option('--json', 'Output as JSON')
+  .action(async (options) => { await planCeoReviewCommand(options); });
+
+program
+  .command('plan-design-review')
+  .description('Design/architecture readiness review (/plan-design-review)')
+  .option('--plan <file>', 'Path to design markdown file')
+  .option('--sprint <id>', 'Sprint ID (reads design.md from sprint)')
+  .option('--strict', 'Exit 1 if checks fail')
+  .option('--json', 'Output as JSON')
+  .action(async (options) => { await planDesignReviewCommand(options); });
+
+program
+  .command('plan-eng-review')
+  .description('Engineering/implementation readiness review (/plan-eng-review)')
+  .option('--plan <file>', 'Path to plan markdown file')
+  .option('--sprint <id>', 'Sprint ID (reads plan.md from sprint)')
+  .option('--strict', 'Exit 1 if checks fail')
+  .option('--json', 'Output as JSON')
+  .action(async (options) => { await planEngReviewCommand(options); });
+
 program.parse(process.argv);
+

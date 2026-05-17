@@ -1,0 +1,309 @@
+# Example Paperclip company configuration with Magneto integration.
+# Place this in your Paperclip instance's companies/ directory.
+
+id: acme-corp-with-magneto
+name: "ACME Corp (Magneto Enabled)"
+description: "Example company using Magneto AI skills for development"
+
+# ─── Plugins ────────────────────────────────────────────────────────────────
+plugins:
+  - name: '@magneto/paperclip-plugin'
+    config:
+      # Path to magneto CLI (must be installed globally or in PATH)
+      magnetoPath: 'magneto'
+      
+      # Use current date as sprint ID
+      defaultSprintId: 's-{{now "yyyyMMdd"}}'
+      
+      # Enable full audit sync
+      syncAudit: true
+      auditSyncIntervalMs: 30000
+      
+      # Tag entries with company ID
+      companyId: 'acme-corp'
+      
+      # Debug logging (disable in production)
+      verbose: false
+
+# ─── Agents ───────────────────────────────────────────────────────────────────
+agents:
+  # Magneto-powered code reviewer
+  - id: magneto-reviewer
+    name: "Magneto Reviewer"
+    description: "AI code reviewer using Magneto's graph-aware analysis"
+    adapt: cli
+    model: gpt-4
+    tools:
+      - magneto.review
+      - magneto.trace
+      - magneto.codex.review
+      - magneto.audit
+    permissions:
+      - code.read
+      - issues.write
+    heartbeat:
+      triggers:
+        - on: issue.assigned
+          condition: "issue.labels.includes('needs-review')"
+          actions:
+            - type: invoke
+              tool: magneto.review
+              args:
+                base: main
+                sprint: '{{issue.sprintId}}'
+              output: reviewResult
+            
+            - type: condition
+              if: "reviewResult.data.blockers > 0"
+              then:
+                - type: comment
+                  content: |
+                    🔴 **{{reviewResult.data.blockers}} blockers found**
+                    
+                    Please address before shipping.
+              else:
+                - type: comment
+                  content: |
+                    ✅ **Review passed** - {{reviewResult.data.warnings}} warnings
+                    
+                    Ready to ship!
+            
+            - type: label
+              add: ['magneto-reviewed']
+
+  # Magneto release engineer
+  - id: magneto-shipper
+    name: "Magneto Shipper"
+    description: "Automated release engineering with safety checks"
+    adapt: cli
+    model: gpt-4
+    tools:
+      - magneto.ship
+      - magneto.guard
+      - magneto.audit
+      - magneto.retro
+    permissions:
+      - code.write
+      - prs.create
+      - issues.write
+    heartbeat:
+      triggers:
+        - on: issue.labeled
+          condition: "label == 'ship'"
+          actions:
+            - type: invoke
+              tool: magneto.guard
+              args:
+                paths: ['src/', 'lib/']
+            
+            - type: invoke
+              tool: magneto.ship
+              args:
+                base: main
+                sprint: '{{issue.sprintId}}'
+              output: shipResult
+            
+            - type: condition
+              if: "shipResult.success"
+              then:
+                - type: comment
+                  content: |
+                    📦 **Ship complete**
+                    
+                    - Tests: {{shipResult.data.testsPassed}}
+                    - Trace links: {{shipResult.data.traceLinks}}
+                    - Draft PR: ready
+              else:
+                - type: comment
+                  content: |
+                    ❌ **Ship failed**
+                    
+                    {{shipResult.error}}
+                - type: label
+                  add: ['ship-failed']
+
+  # Magneto investigator (debugging)
+  - id: magneto-debugger
+    name: "Magneto Debugger"
+    description: "Root-cause analysis with auto-freeze"
+    adapt: cli
+    model: gpt-4
+    tools:
+      - magneto.investigate
+      - magneto.freeze
+      - magneto.learn
+    permissions:
+      - code.read
+      - issues.write
+    heartbeat:
+      triggers:
+        - on: issue.created
+          condition: "issue.title.includes('bug') || issue.title.includes('error')"
+          actions:
+            - type: invoke
+              tool: magneto.investigate
+              args:
+                error: '{{issue.description}}'
+                file: '{{issue.affectedFile}}'
+                sprint: '{{issue.sprintId}}'
+              output: investigation
+            
+            - type: comment
+              content: |
+                🔍 **Investigation started**
+                
+                Auto-frozen: {{investigation.data.frozenPath}}
+                
+                Hypotheses generated:
+                {{#investigation.data.hypotheses}}
+                - {{name}}: {{evidence}}
+                {{/investigation.data.hypotheses}}
+
+# ─── Routines ────────────────────────────────────────────────────────────────
+routines:
+  # Weekly retrospective
+  - id: weekly-retro
+    name: "Weekly Retrospective"
+    description: "Generate sprint retro from Magneto audit data"
+    schedule: "0 9 * * MON"  # Every Monday 9am
+    agent: magneto-shipper
+    actions:
+      - type: invoke
+        tool: magneto.retro
+        args:
+          week: true
+          output: retro-{{now "yyyyMMdd"}}.md
+      
+      - type: create-issue
+        title: "Weekly Retro: {{now 'yyyy-MM-dd'}}"
+        content: |
+          {{file.read('retro-' + now('yyyyMMdd') + '.md')}}
+
+# ─── Budgets ──────────────────────────────────────────────────────────────────
+budgets:
+  - id: magneto-llm-budget
+    name: "Magneto LLM Usage"
+    description: "Budget for Magneto cross-model skills"
+    scope: agent
+    amount: 500.00
+    currency: USD
+    period: monthly
+    alerts:
+      - at: 80%
+        action: notify
+      - at: 100%
+        action: pause
+
+# ─── Magneto Governance Integration ─────────────────────────────────────────
+#
+# Paperclip CEO agents use Magneto as the governance layer for:
+# - Risk assessment before high-stakes operations
+# - Human-in-the-loop approval workflows
+# - Tamper-evident audit logging
+# - Safety guardrails (freeze/guard/unfreeze)
+
+governance:
+  policies:
+    # Require audit verification before shipping
+    - name: "Audit Chain Verification"
+      when: "before:pr.merge"
+      check:
+        type: invoke
+        tool: magneto.audit
+        args:
+          verify: true
+      on_failure:
+        action: block
+        message: "Audit chain verification failed - cannot merge"
+
+    # Auto-approve low-risk Magneto skills, require approval for medium+
+    - name: "Magneto Risk Assessment"
+      when: "before:tool.magneto.*"
+      check:
+        type: risk_level
+        auto_approve: ['magneto.audit', 'magneto.retro', 'magneto.trace', 'magneto.drift']
+        require_approval: ['magneto.ship', 'magneto.guard', 'magneto.land-and-deploy']
+        block_critical: ['magneto.unfreeze', 'magneto.canary.promote']
+
+  approval_flows:
+    # Plan review gates using Magneto review gates
+    - name: "Plan Review"
+      when: "issue.labeled:ready-for-review"
+      stages:
+        - name: "CEO Business Review"
+          tool: magneto.plan-ceo-review
+          args:
+            strict: true
+          approvers: ["ceo@acme.com"]
+        - name: "Design Architecture Review"
+          tool: magneto.plan-design-review
+          args:
+            strict: true
+          approvers: ["cto@acme.com", "architect@acme.com"]
+        - name: "Engineering Implementation Review"
+          tool: magneto.plan-eng-review
+          args:
+            strict: true
+          approvers: ["lead-dev@acme.com"]
+
+# ─── CEO Agent with Magneto Governance ────────────────────────────────────────
+agents:
+  - id: ceo-agent
+    name: "CEO Agent"
+    description: "Strategic decision maker using Magneto for governance and safety"
+    adapt: cli
+    tools:
+      - magneto.plan-ceo-review
+      - magneto.guard
+      - magneto.audit
+      - magneto.retro
+    permissions:
+      - governance.read
+      - governance.approve
+    heartbeat:
+      triggers:
+        # Before any release, CEO agent uses Magneto governance
+        - on: issue.labeled
+          condition: "label == 'ready-for-release'"
+          actions:
+            # 1. Guard sensitive paths
+            - type: invoke
+              tool: magneto.guard
+              args:
+                paths: ['src/payments', 'src/auth', 'src/secrets']
+
+            # 2. Run CEO review gate
+            - type: invoke
+              tool: magneto.plan-ceo-review
+              args:
+                sprint: '{{issue.sprintId}}'
+                strict: true
+              output: ceoReview
+
+            # 3. If review passes, ship (still requires human approval via governance)
+            - type: condition
+              if: "ceoReview.success"
+              then:
+                - type: request_approval
+                  from: ["ceo@acme.com"]
+                  reason: "Release ready - CEO review passed, awaiting final approval"
+
+                - type: invoke
+                  tool: magneto.ship
+                  args:
+                    sprint: '{{issue.sprintId}}'
+                    base: main
+
+            # 4. Verify audit trail
+            - type: invoke
+              tool: magneto.audit
+              args:
+                verify: true
+              output: auditResult
+
+            # 5. Generate retrospective for the sprint
+            - type: invoke
+              tool: magneto.retro
+              args:
+                sprint: '{{issue.sprintId}}'
+                output: 'retro-{{issue.sprintId}}.md'

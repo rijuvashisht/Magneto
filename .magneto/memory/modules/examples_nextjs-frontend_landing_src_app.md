@@ -1,8 +1,8 @@
 # Module: examples/nextjs-frontend/landing/src/app
 
 - **Files:** 3
-- **Total lines:** 224
-- **Total size:** 5.6 KB
+- **Total lines:** 243
+- **Total size:** 6.4 KB
 
 ## Exports
 
@@ -41,5 +41,5 @@
 ### `page.tsx`
 
 - **Path:** `examples/nextjs-frontend/landing/src/app/page.tsx`
-- **Lines:** 29 | **Size:** 884 B
+- **Lines:** 48 | **Size:** 1.6 KB
 - **Exports:** `default: function Home`

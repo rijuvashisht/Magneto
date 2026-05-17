@@ -56,6 +56,13 @@
 - [x] CLI: `magneto sdd init|new|status|sync` and `--sdd <fw>` on `magneto init`
 - [x] Snyk Agent Scan documentation for ToxicSkills detection on installed skills
 
+#### AI Assistant Ecosystem Integration — **shipped**
+- [x] GStack detection and recommendation for Claude Code users
+- [x] Auto-suggest gstack install when Claude detected without gstack markers
+- [x] Detection via `~/.gstack` directory or CLAUDE.md markers (`/office-hours`, `/plan-ceo-review`)
+- [x] Parent directory CLAUDE.md detection for git worktree patterns
+- [x] Integration status in `magneto skills doctor`
+
 ---
 
 ## Phase 1: Developer Experience (Next 2-4 weeks)

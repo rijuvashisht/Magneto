@@ -1,8 +1,8 @@
 # Module: src/commands
 
-- **Files:** 20
-- **Total lines:** 5,824
-- **Total size:** 180.8 KB
+- **Files:** 21
+- **Total lines:** 6,696
+- **Total size:** 211.8 KB
 
 ## Exports
 
@@ -36,6 +36,7 @@
 - `graphStatsCommand`
 - `graphCommunitiesCommand`
 - `graphGodNodesCommand`
+- `graphHyperedgesCommand`
 - `graphExportCommand`
 - `graphViewCommand`
 - `InitOptions`
@@ -93,6 +94,16 @@
 - `taskValidateCommand`
 - `taskDeleteCommand`
 - `taskShowCommand`
+- `teamInitCommand`
+- `teamSpawnCommand`
+- `teamStatusCommand`
+- `teamTemplatesCommand`
+- `teamCostReportCommand`
+- `teamListCommand`
+- `teamSkillListCommand`
+- `teamMessagesCommand`
+- `teamPauseCommand`
+- `teamResumeCommand`
 - `TelepathyOptions`
 - `telepathyCommand`
 
@@ -137,6 +148,8 @@
 - `../core/compliance-engine`
 - `../core/security-fixer`
 - `../core/vulnerability-scanner`
+- `../core/llm-environment`
+- `../core/agent-templates`
 
 ## Files
 
@@ -151,7 +164,7 @@
 ### `analyze.ts`
 
 - **Path:** `src/commands/analyze.ts`
-- **Lines:** 792 | **Size:** 26.1 KB
+- **Lines:** 934 | **Size:** 31.6 KB
 - **Interfaces:** `AnalyzeOptions`, `FileInfo`, `ModuleSummary`
 - **Functions:** `analyzeCommand`, `scanFiles`, `parseFile`, `parseJavaScriptLike`, `parseJavaLike`, `parsePython`, `parseGo`, `groupByModule`, `renderModuleSummary`, `buildDependencyMap`, `buildFileIndex`, `buildRootSummary`, `formatBytes`, `writeGraphHtml`, `runGraphifyDeep`
 - **Exports:** `AnalyzeOptions`, `analyzeCommand`
@@ -190,10 +203,10 @@
 ### `graph.ts`
 
 - **Path:** `src/commands/graph.ts`
-- **Lines:** 534 | **Size:** 15.6 KB
+- **Lines:** 634 | **Size:** 19.5 KB
 - **Interfaces:** `GraphBuildOptions`
-- **Functions:** `graphBuildCommand`, `percent`, `graphQueryCommand`, `graphShowCommand`, `graphPathCommand`, `graphNeighborsCommand`, `graphStatsCommand`, `graphCommunitiesCommand`, `graphGodNodesCommand`, `graphExportCommand`, `graphViewCommand`, `printStats`, `simplifyForViewer`, `exportToDot`, `getNodeColor`
-- **Exports:** `GraphBuildOptions`, `graphBuildCommand`, `graphQueryCommand`, `graphShowCommand`, `graphPathCommand`, `graphNeighborsCommand`, `graphStatsCommand`, `graphCommunitiesCommand`, `graphGodNodesCommand`, `graphExportCommand`, `graphViewCommand`
+- **Functions:** `graphBuildCommand`, `percent`, `graphQueryCommand`, `graphShowCommand`, `graphPathCommand`, `graphNeighborsCommand`, `graphStatsCommand`, `graphCommunitiesCommand`, `godNodes`, `graphGodNodesCommand`, `degreeA`, `degreeB`, `graphHyperedgesCommand`, `graphExportCommand`, `graphViewCommand`, `printStats`, `simplifyForViewer`, `exportToDot`, `getNodeColor`
+- **Exports:** `GraphBuildOptions`, `graphBuildCommand`, `graphQueryCommand`, `graphShowCommand`, `graphPathCommand`, `graphNeighborsCommand`, `graphStatsCommand`, `graphCommunitiesCommand`, `graphGodNodesCommand`, `graphHyperedgesCommand`, `graphExportCommand`, `graphViewCommand`
 
 ### `init.ts`
 
@@ -286,6 +299,14 @@
 - **Interfaces:** `TaskCreateOptions`, `TaskListOptions`, `TaskDeleteOptions`, `TaskMetadata`
 - **Functions:** `taskCreateCommand`, `taskListCommand`, `taskValidateCommand`, `taskDeleteCommand`, `taskShowCommand`, `slugify`, `getDefaultRoles`, `parseTaskFile`, `pad`
 - **Exports:** `TaskCreateOptions`, `TaskListOptions`, `TaskDeleteOptions`, `taskCreateCommand`, `taskListCommand`, `taskValidateCommand`, `taskDeleteCommand`, `taskShowCommand`
+
+### `team.ts`
+
+- **Path:** `src/commands/team.ts`
+- **Lines:** 630 | **Size:** 21.5 KB
+- **Interfaces:** `TeamInitOptions`, `TeamSpawnOptions`
+- **Functions:** `teamInitCommand`, `teamSpawnCommand`, `teamStatusCommand`, `teamTemplatesCommand`, `teamCostReportCommand`, `percent`, `teamListCommand`, `teamSkillListCommand`, `teamMessagesCommand`, `teamPauseCommand`, `teamResumeCommand`, `createConfigFromSkill`, `createConfigFromType`, `getDefaultSystemPrompt`
+- **Exports:** `teamInitCommand`, `teamSpawnCommand`, `teamStatusCommand`, `teamTemplatesCommand`, `teamCostReportCommand`, `teamListCommand`, `teamSkillListCommand`, `teamMessagesCommand`, `teamPauseCommand`, `teamResumeCommand`
 
 ### `telepathy.ts`
 

@@ -339,20 +339,30 @@ export async function graphCommunitiesCommand(options?: { hierarchical?: boolean
   // Standard community listing
   logger.info('Communities detected in the graph:\n');
   
-  for (const community of graph.communities.slice(0, 10)) {
-    console.log(`Community ${community.id}:`);
-    console.log(`  Size: ${(community as { nodeCount?: number }).nodeCount || '?'} nodes`);
-    console.log(`  Dominant type: ${(community as { dominantType?: string }).dominantType || 'unknown'}`);
+  // Sort communities by size (number of nodes)
+  const sortedCommunities = [...graph.communities].sort((a, b) => {
+    const sizeA = (a as { nodes?: string[] }).nodes?.length || 0;
+    const sizeB = (b as { nodes?: string[] }).nodes?.length || 0;
+    return sizeB - sizeA;
+  });
+  
+  for (const community of sortedCommunities.slice(0, 20)) {
+    const comm = community as { nodes?: string[]; dominantType?: string; godNodes?: string[]; id?: number | null };
+    const size = comm.nodes?.length || '?';
+    const id = comm.id !== null && comm.id !== undefined ? comm.id : 'unnamed';
     
-    const godNodes = (community as { godNodes?: string[] }).godNodes;
-    if (godNodes && godNodes.length > 0) {
-      console.log(`  God nodes: ${godNodes.join(', ')}`);
+    console.log(`Community ${id}:`);
+    console.log(`  Size: ${size} nodes`);
+    console.log(`  Dominant type: ${comm.dominantType || 'unknown'}`);
+    
+    if (comm.godNodes && comm.godNodes.length > 0) {
+      console.log(`  God nodes: ${comm.godNodes.slice(0, 3).join(', ')}${comm.godNodes.length > 3 ? '...' : ''}`);
     }
     console.log();
   }
   
-  if (graph.communities.length > 10) {
-    console.log(`... and ${graph.communities.length - 10} more communities`);
+  if (sortedCommunities.length > 20) {
+    console.log(`... and ${sortedCommunities.length - 20} more communities`);
   }
 }
 

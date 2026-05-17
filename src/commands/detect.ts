@@ -2,6 +2,7 @@ import chalk from 'chalk';
 import { logger } from '../utils/logger';
 import { resolveProjectRoot } from '../utils/paths';
 import { detectPacksDetailed, DetectedPack, PackCategory } from '../core/detect-packs';
+import { getGstackSuggestion, HostContext } from '../core/skill-hosts';
 
 export interface DetectOptions {
   json?: boolean;
@@ -88,6 +89,15 @@ export async function detectCommand(options: DetectOptions = {}): Promise<void> 
         `${planned.length} planned pack(s) detected — see ROADMAP.md to track progress.`
       )
     );
+  }
+
+  // GStack suggestion for Claude users
+  const ctx: HostContext = { projectRoot };
+  const gstackSuggestion = getGstackSuggestion(ctx);
+  if (gstackSuggestion.shouldSuggest) {
+    console.log();
+    console.log(chalk.bold.yellow('🚀 Integration Tip:'));
+    console.log(chalk.dim(gstackSuggestion.message));
   }
 }
 

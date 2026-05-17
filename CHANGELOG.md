@@ -8,7 +8,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
-- Nothing yet
+
+#### GStack Integration for Claude Code Users
+- **Auto-detection**: `magneto detect` and `magneto init` now suggest installing gstack when Claude Code is detected without gstack markers
+- **Detection methods**: Checks for `~/.gstack` directory, CLAUDE.md markers (`gstack`, `/office-hours`, `/plan-ceo-review`), and parent directories (worktree support)
+- **Smart suggestions**: Only suggests when Claude is available AND gstack is not installed
+- **Doctor integration**: `magneto skills doctor` now shows GStack integration status
+
+**New APIs:**
+- `isGstackInstalled(ctx)` — Detect gstack via directory or CLAUDE.md markers
+- `getGstackSuggestion(ctx)` — Returns suggestion with install instructions when appropriate
+
+**Tests:** 6 new tests covering all detection scenarios and suggestion logic
 
 ---
 
