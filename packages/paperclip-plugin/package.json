@@ -1,6 +1,6 @@
 {
   "name": "@magneto-ai/paperclip-plugin",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Paperclip plugin for Magneto AI - exposes 24 power skills as Paperclip tools with hierarchical governance",
   "type": "module",
   "main": "dist/worker.js",
@@ -36,14 +36,7 @@
     "typescript": "^5.3.0"
   },
   "paperclipPlugin": {
-    "id": "magneto",
-    "name": "Magneto AI Skills",
-    "version": "0.1.0",
-    "entryPoint": "dist/index.js",
-    "capabilities": [
-      "tools",
-      "events",
-      "activity"
-    ]
+    "manifest": "./dist/manifest.js",
+    "worker": "./dist/worker.js"
   }
 }

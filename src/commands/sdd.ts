@@ -18,11 +18,16 @@ export interface SddInitOptions {
 export async function sddInitCommand(options: SddInitOptions): Promise<void> {
   const projectRoot = resolveProjectRoot();
 
-  let framework: SddFramework;
+  let framework: SddFramework | null;
   if (options.framework) {
     framework = parseFramework(options.framework);
   } else {
     framework = await pickFramework(projectRoot, options.yes ?? false);
+  }
+
+  if (framework === null) {
+    logger.info('SDD scaffolding skipped.');
+    return;
   }
 
   const adapter = getAdapter(framework);
@@ -157,7 +162,7 @@ function parseFramework(s: string): SddFramework {
   throw new Error(`Unknown framework "${s}". Choose: openspec, speckit, bmad.`);
 }
 
-async function pickFramework(projectRoot: string, autoYes: boolean): Promise<SddFramework> {
+async function pickFramework(projectRoot: string, autoYes: boolean): Promise<SddFramework | null> {
   const recommended = recommendFramework(projectRoot);
   if (autoYes || !process.stdin.isTTY) {
     logger.info(`Auto-selected framework: ${chalk.cyan(recommended)} (use --framework to override)`);
@@ -187,7 +192,7 @@ async function pickFramework(projectRoot: string, autoYes: boolean): Promise<Sdd
     return frameworks[n - 1].id;
   }
   if (Number.isFinite(n) && n === frameworks.length + 1) {
-    throw new Error('SDD initialization skipped by user.');
+    return null;
   }
   // Allow typing the name directly.
   return parseFramework(answer || defaultFramework());
